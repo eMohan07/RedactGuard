@@ -19,6 +19,7 @@
 ## 📑 Table of Contents
 
 - [Key Capabilities](#-key-capabilities)
+- [Screenshots](#-screenshots)
 - [System Architecture](#-system-architecture)
 - [Quickstart & Installation](#-quickstart--installation)
 - [Interfaces & Workflows](#-interfaces--workflows)
@@ -43,6 +44,27 @@
 | **Human-in-the-Loop Review** | Web review interface featuring confidence bands (🟢 ≥85%, 🟡 60-84%, 🔴 <60%), mouse-selection manual tagging, one-click *"Redact All Similar"*, and rapid keyboard shortcuts. |
 | **Encrypted Active Learning** | User feedback dynamically updates local memory (`learned_patterns.json`) and audit logs (`corrections.jsonl`) encrypted at rest via **AES-128 (Fernet)**. Includes on-demand one-click purge and automatic 30-minute temp file cleanup. |
 | **Leak-Free Summarization** | Summarization prompts receive strictly pre-masked text containing structural placeholders (`[NAME_1]`). Outputs pass through a 6-tier leak audit (exact, case-insensitive, constituent name tokens, digit-sequence, quasi-identifier scan, and autonomous PII re-detection). |
+
+---
+
+## 📸 Screenshots
+
+> All screenshots are stored in [`assets/screenshots/`](assets/screenshots/) — click any image below to open the folder.
+
+| Home & New Redaction Session | Highlights & Human-in-the-Loop Review |
+| :---: | :---: |
+| [![Home Dashboard](assets/screenshots/01_home_dashboard.jpg)](assets/screenshots/) | [![Highlights & Review](assets/screenshots/02_highlights_review.jpg)](assets/screenshots/) |
+| *Air-gapped workspace with sample documents, active learning status, and text/PDF input* | *Inline PII highlights with confidence bands and per-entity Approve / Reject / All Similar controls* |
+
+| Redacted Preview & Masking Modes | Analysis Breakdown |
+| :---: | :---: |
+| [![Redacted Preview & Masking Modes](assets/screenshots/03_redacted_preview_modes.jpg)](assets/screenshots/) | [![Analysis Breakdown](assets/screenshots/04_analysis_breakdown.jpg)](assets/screenshots/) |
+| *Live redacted preview with 5 masking modes (`Placeholder`, `Block Mask`, `Asterisk`, `Hashed`, `Generic`)* | *Presidio-style entity table showing entity types, confidence scores, recognizers, and character offsets* |
+
+| Zero-Leak Executive Summary | Clean Redacted PDF vs. Original |
+| :---: | :---: |
+| [![Zero-Leak Executive Summary](assets/screenshots/05_zero_leak_summary.jpg)](assets/screenshots/) | [![Clean Redacted PDF Comparison](assets/screenshots/06_pdf_comparison.jpg)](assets/screenshots/) |
+| *Structurally isolated extractive summary with automated leak audit (`PASSED · 0 leaks`)* | *Side-by-side comparison of the exported redacted PDF (left) and original PDF (right)* |
 
 ---
 
