@@ -1,0 +1,1664 @@
+{
+  "session_id": "6290e632-1573-4b57-854c-f0cc9564900f",
+  "filename": "test_pii_patient_records.pdf",
+  "file_type": "pdf",
+  "full_text": "SYNTHETIC TEST DATA - all names, numbers and addresses are fictional\nPage 1\n\nLakeside Multispeciality Hospital\n\nPatient Discharge Summary | Discharge Ref: DS-2026-5521\n\nAddress: 45 Residency Road, Bengaluru, Karnataka 560025 | Helpline: 1800-123-4567\n\n1. Patient Details\n\nField\nDetails\n\nPatient Name\nPriya Nair\n\nDate of Birth\n12/03/1990\n\nHospital ID\nMRN-0098127\n\nMobile\n+91 90000 55512\n\nEmail\npriya.nair90@mailbox.example\n\nAddress\n22/B, Palm Court, Koramangala, Bengaluru 560034\n\nInsurance No.\nPOL-77412398\n\nEmergency Contact\nRohan Nair (husband), +91 98450 77881\n\n2. Clinical Summary\n\nMs. Priya Nair, a 36-year-old woman, was admitted on 2 April 2026 with chest pain and was treated\nby Dr. Sameer Kulkarni, Consultant Cardiologist. P. Nair's blood pressure on admission was 150/95\nmmHg and her heart rate was 88 bpm. Troponin was 0.02 ng/mL. Dr. S. Kulkarni advised a stress\ntest and prescribed Tab. Aspirin 75 mg once daily and Tab. Atorvastatin 20 mg at night.\n\nMrs. Nair was discharged on 5 April 2026 in stable condition. Her husband, Rohan Nair, collected the\ndischarge papers and the medicines (batch BT-2026-044, lot 7781).\n\nSYNTHETIC TEST DATA - all names, numbers and addresses are fictional\nPage 2\n\n3. Follow-up\n\nA follow-up appointment is booked for 20/04/2026 with Dr. Kulkarni (direct line 080-4123-9988, email\nsameer.kulkarni@lakeside-hospital.example). Please bring report no. LAB-55-2291 and photo ID\nsuch as your passport (N1234567) or Voter ID (XYZ1234567).\n\n4. Billing\n\nDescription\nBill No.\nDate\nAmount\n\nRoom charges (3 nights)\nBILL-26-1177\n2026-04-05\nINR 18,000\n\nCardiac investigations\nBILL-26-1178\n2026-04-05\nINR 22,400\n\nPharmacy\nBILL-26-1179\n2026-04-05\nINR 3,150\n\nThe claim was submitted to Orion Health Insurance by the billing officer Fatima Sheikh\n(fatima.sheikh@lakeside-hospital.example, ext. 2210). Reimbursement will be credited to account no.\n50100234567890 in the name of Priya Nair.\n\n5. Authorisation\n\nI, Priya Nair, authorise the hospital to share this summary with my insurer.\n\nSignature: ______________________\nPriya N.\nDate: 5 April 2026\n\nSYNTHETIC TEST DATA - all names, numbers and addresses are fictional\nPage 3\n\nVendor Letter - Medical Records Digitisation\n\nTo,\nMr. Vikram Singh Rathore\nDirector, DocuSafe Solutions\nNo. 7, Park Street, Kolkata, West Bengal 700016\nvikram@docusafe-solutions.example | +91 98300 44556\n\nDear Mr. Rathore,\n\nFurther to our meeting of 10 April, we confirm the pilot for digitising 4,500 patient records (project\ncode DOC-DIG-2026, phase 2). Please sign the NDA before accessing any data. Our data protection\nlead, Neha Kapoor (neha.kapoor@lakeside-hospital.example, +91 98111 23456), will coordinate.\n\nRegards,\n\nDr. Sameer Kulkarni\nMedical Director\nLakeside Multispeciality Hospital",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\6290e632-1573-4b57-854c-f0cc9564900f.pdf",
+  "spans": [
+    {
+      "id": "74a02a0a",
+      "text": "Lakeside Multispeciality",
+      "category": "NAME",
+      "start_char": 77,
+      "end_char": 101,
+      "page_num": 1,
+      "bbox": [
+        62.692909240722656,
+        61.57286834716797,
+        245.87689208984375,
+        83.60487365722656
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          61.57286834716797,
+          131.17291259765625,
+          83.60487365722656
+        ],
+        [
+          135.62091064453125,
+          61.57286834716797,
+          245.87689208984375,
+          83.60487365722656
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.4,
+      "accepted": false,
+      "rejected_by_user": true
+    },
+    {
+      "id": "9d08ba14",
+      "text": "Discharge Summary",
+      "category": "NAME",
+      "start_char": 120,
+      "end_char": 137,
+      "page_num": 1,
+      "bbox": [
+        100.61891174316406,
+        91.95787048339844,
+        202.15391540527344,
+        106.41637420654297
+      ],
+      "bboxes": [
+        [
+          100.61891174316406,
+          91.95787048339844,
+          151.3863983154297,
+          106.41637420654297
+        ],
+        [
+          154.30540466308594,
+          91.95787048339844,
+          202.15391540527344,
+          106.41637420654297
+        ]
+      ],
+      "source": "ActiveLearningStore",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "ef050af3",
+      "text": "Discharge",
+      "category": "NAME",
+      "start_char": 120,
+      "end_char": 129,
+      "page_num": 1,
+      "bbox": [
+        100.61891174316406,
+        91.95787048339844,
+        151.3863983154297,
+        106.41637420654297
+      ],
+      "bboxes": [
+        [
+          100.61891174316406,
+          91.95787048339844,
+          151.3863983154297,
+          106.41637420654297
+        ]
+      ],
+      "source": "ActiveLearningStore",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "4580b00d",
+      "text": "Discharge",
+      "category": "NAME",
+      "start_char": 140,
+      "end_char": 149,
+      "page_num": 1,
+      "bbox": [
+        216.5599365234375,
+        91.9053726196289,
+        263.8204345703125,
+        106.3323745727539
+      ],
+      "bboxes": [
+        [
+          216.5599365234375,
+          91.9053726196289,
+          263.8204345703125,
+          106.3323745727539
+        ]
+      ],
+      "source": "ActiveLearningStore",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "6273d385",
+      "text": "45 Residency Road, Bengaluru, Karnataka 560025",
+      "category": "ADDRESS",
+      "start_char": 178,
+      "end_char": 224,
+      "page_num": 1,
+      "bbox": [
+        107.04490661621094,
+        112.9053726196289,
+        344.0089416503906,
+        127.3323745727539
+      ],
+      "bboxes": [
+        [
+          107.04490661621094,
+          112.9053726196289,
+          118.72090911865234,
+          127.3323745727539
+        ],
+        [
+          121.63990783691406,
+          112.9053726196289,
+          170.65390014648438,
+          127.3323745727539
+        ],
+        [
+          173.57290649414062,
+          112.9053726196289,
+          201.5869140625,
+          127.3323745727539
+        ],
+        [
+          204.50592041015625,
+          112.9053726196289,
+          255.28390502929688,
+          127.3323745727539
+        ],
+        [
+          258.2029113769531,
+          112.9053726196289,
+          306.0619201660156,
+          127.3323745727539
+        ],
+        [
+          308.98089599609375,
+          112.9053726196289,
+          344.0089416503906,
+          127.3323745727539
+        ]
+      ],
+      "source": "rule:PinCodeAnchoredAddressRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "cc4aeab0",
+      "text": "1800-123-4567",
+      "category": "PHONE",
+      "start_char": 237,
+      "end_char": 250,
+      "page_num": 1,
+      "bbox": [
+        402.17901611328125,
+        112.9053726196289,
+        473.39013671875,
+        127.3323745727539
+      ],
+      "bboxes": [
+        [
+          402.17901611328125,
+          112.9053726196289,
+          473.39013671875,
+          127.3323745727539
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.89,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "d274a2ec",
+      "text": "Priya Nair",
+      "category": "NAME",
+      "start_char": 300,
+      "end_char": 310,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        183.38038635253906,
+        223.44349670410156,
+        196.43338012695312
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          183.38038635253906,
+          203.3889923095703,
+          196.43338012695312
+        ],
+        [
+          206.02999877929688,
+          183.38038635253906,
+          223.44349670410156,
+          196.43338012695312
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "c65b68dd",
+      "text": "MRN-0098127",
+      "category": "ID",
+      "start_char": 350,
+      "end_char": 361,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        222.18038940429688,
+        243.51698303222656,
+        235.23338317871094
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          222.18038940429688,
+          243.51698303222656,
+          235.23338317871094
+        ]
+      ],
+      "source": "rule:GenericIDRecognizer",
+      "confidence": 0.95,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "ae041598",
+      "text": "+91 90000 55512",
+      "category": "PHONE",
+      "start_char": 370,
+      "end_char": 385,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        241.58038330078125,
+        255.9619903564453,
+        254.6333770751953
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          241.58038330078125,
+          197.86000061035156,
+          254.6333770751953
+        ],
+        [
+          200.50100708007812,
+          241.58038330078125,
+          226.91099548339844,
+          254.6333770751953
+        ],
+        [
+          229.552001953125,
+          241.58038330078125,
+          255.9619903564453,
+          254.6333770751953
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "60a36899",
+      "text": "priya.nair90@mailbox.example",
+      "category": "EMAIL",
+      "start_char": 393,
+      "end_char": 421,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        260.9803771972656,
+        312.2874755859375,
+        274.03338623046875
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          260.9803771972656,
+          312.2874755859375,
+          274.03338623046875
+        ]
+      ],
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "55cdf379",
+      "text": "22/B, Palm Court, Koramangala, Bengaluru 560034",
+      "category": "ADDRESS",
+      "start_char": 431,
+      "end_char": 478,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        280.38037109375,
+        398.775634765625,
+        293.433349609375
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          280.38037109375,
+          203.93052673339844,
+          293.433349609375
+        ],
+        [
+          206.571533203125,
+          280.38037109375,
+          228.21250915527344,
+          293.433349609375
+        ],
+        [
+          230.853515625,
+          280.38037109375,
+          256.7220153808594,
+          293.433349609375
+        ],
+        [
+          259.363037109375,
+          280.38037109375,
+          318.50048828125,
+          293.433349609375
+        ],
+        [
+          321.1414794921875,
+          280.38037109375,
+          364.44256591796875,
+          293.433349609375
+        ],
+        [
+          367.08355712890625,
+          280.38037109375,
+          398.775634765625,
+          293.433349609375
+        ]
+      ],
+      "source": "rule:PinCodeAnchoredAddressRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "7587f0a8",
+      "text": "Rohan Nair",
+      "category": "NAME",
+      "start_char": 526,
+      "end_char": 536,
+      "page_num": 1,
+      "bbox": [
+        181.74801635742188,
+        319.1803894042969,
+        229.7894744873047,
+        332.2333984375
+      ],
+      "bboxes": [
+        [
+          181.74801635742188,
+          319.1803894042969,
+          209.73500061035156,
+          332.2333984375
+        ],
+        [
+          212.37600708007812,
+          319.1803894042969,
+          229.7894744873047,
+          332.2333984375
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "eb272de3",
+      "text": "+91 98450 77881",
+      "category": "PHONE",
+      "start_char": 548,
+      "end_char": 563,
+      "page_num": 1,
+      "bbox": [
+        280.4814758300781,
+        319.1803894042969,
+        354.695556640625,
+        332.2333984375
+      ],
+      "bboxes": [
+        [
+          280.4814758300781,
+          319.1803894042969,
+          296.593505859375,
+          332.2333984375
+        ],
+        [
+          299.2344970703125,
+          319.1803894042969,
+          325.6445007324219,
+          332.2333984375
+        ],
+        [
+          328.2854919433594,
+          319.1803894042969,
+          354.695556640625,
+          332.2333984375
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "a93f3494",
+      "text": "Ms. Priya Nair",
+      "category": "NAME",
+      "start_char": 586,
+      "end_char": 600,
+      "page_num": 1,
+      "bbox": [
+        62.692909240722656,
+        389.50537109375,
+        131.53091430664062,
+        403.932373046875
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          389.50537109375,
+          79.60840606689453,
+          403.932373046875
+        ],
+        [
+          82.52741241455078,
+          389.50537109375,
+          106.4464111328125,
+          403.932373046875
+        ],
+        [
+          109.36540985107422,
+          389.50537109375,
+          131.53091430664062,
+          403.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "595cbc8f",
+      "text": "Dr. Sameer Kulkarni",
+      "category": "NAME",
+      "start_char": 687,
+      "end_char": 706,
+      "page_num": 1,
+      "bbox": [
+        76.69991302490234,
+        404.50537109375,
+        174.13992309570312,
+        418.932373046875
+      ],
+      "bboxes": [
+        [
+          76.69991302490234,
+          404.50537109375,
+          90.6964111328125,
+          418.932373046875
+        ],
+        [
+          93.61541748046875,
+          404.50537109375,
+          130.37591552734375,
+          418.932373046875
+        ],
+        [
+          133.294921875,
+          404.50537109375,
+          174.13992309570312,
+          418.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "8c8b0eec",
+      "text": "Cardiologist",
+      "category": "NAME",
+      "start_char": 719,
+      "end_char": 731,
+      "page_num": 1,
+      "bbox": [
+        230.16790771484375,
+        404.50537109375,
+        288.5163879394531,
+        418.932373046875
+      ],
+      "bboxes": [
+        [
+          230.16790771484375,
+          404.50537109375,
+          288.5163879394531,
+          418.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": false,
+      "rejected_by_user": true
+    },
+    {
+      "id": "3df2f873",
+      "text": "P. Nair",
+      "category": "NAME",
+      "start_char": 733,
+      "end_char": 740,
+      "page_num": 1,
+      "bbox": [
+        291.4353942871094,
+        404.50537109375,
+        330.77886962890625,
+        418.932373046875
+      ],
+      "bboxes": [
+        [
+          291.4353942871094,
+          404.50537109375,
+          301.35791015625,
+          418.932373046875
+        ],
+        [
+          304.27691650390625,
+          404.50537109375,
+          330.77886962890625,
+          418.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.92,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "36115347",
+      "text": "Dr. S. Kulkarni",
+      "category": "NAME",
+      "start_char": 843,
+      "end_char": 858,
+      "page_num": 1,
+      "bbox": [
+        369.66046142578125,
+        419.50537109375,
+        437.343505859375,
+        433.932373046875
+      ],
+      "bboxes": [
+        [
+          369.66046142578125,
+          419.50537109375,
+          383.6569519042969,
+          433.932373046875
+        ],
+        [
+          386.5759582519531,
+          419.50537109375,
+          396.49847412109375,
+          433.932373046875
+        ],
+        [
+          399.41748046875,
+          419.50537109375,
+          437.343505859375,
+          433.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "5b003762",
+      "text": "Mrs. Nair",
+      "category": "NAME",
+      "start_char": 965,
+      "end_char": 974,
+      "page_num": 1,
+      "bbox": [
+        62.692909240722656,
+        455.50537109375,
+        105.2704086303711,
+        469.932373046875
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          455.50537109375,
+          83.10491180419922,
+          469.932373046875
+        ],
+        [
+          86.02391052246094,
+          455.50537109375,
+          105.2704086303711,
+          469.932373046875
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "fb9f8b49",
+      "text": "Rohan Nair",
+      "category": "NAME",
+      "start_char": 1040,
+      "end_char": 1050,
+      "page_num": 1,
+      "bbox": [
+        413.42449951171875,
+        455.50537109375,
+        469.4420471191406,
+        469.932373046875
+      ],
+      "bboxes": [
+        [
+          413.42449951171875,
+          455.50537109375,
+          444.3575439453125,
+          469.932373046875
+        ],
+        [
+          447.27655029296875,
+          455.50537109375,
+          469.4420471191406,
+          469.932373046875
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "f285a1e5",
+      "text": "discharge",
+      "category": "NAME",
+      "start_char": 1066,
+      "end_char": 1075,
+      "page_num": 1,
+      "bbox": [
+        62.692909240722656,
+        470.50537109375,
+        108.21041107177734,
+        484.932373046875
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          470.50537109375,
+          108.21041107177734,
+          484.932373046875
+        ]
+      ],
+      "source": "ActiveLearningStore",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "69f294e6",
+      "text": "Dr. Kulkarni",
+      "category": "NAME",
+      "start_char": 1278,
+      "end_char": 1290,
+      "page_num": 2,
+      "bbox": [
+        318.3258972167969,
+        85.9053726196289,
+        373.16741943359375,
+        100.3323745727539
+      ],
+      "bboxes": [
+        [
+          318.3258972167969,
+          85.9053726196289,
+          332.3223876953125,
+          100.3323745727539
+        ],
+        [
+          335.24139404296875,
+          85.9053726196289,
+          373.16741943359375,
+          100.3323745727539
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e52b2c98",
+      "text": "080-4123-9988",
+      "category": "PHONE",
+      "start_char": 1304,
+      "end_char": 1317,
+      "page_num": 2,
+      "bbox": [
+        427.43145751953125,
+        85.9053726196289,
+        501.56158447265625,
+        100.3323745727539
+      ],
+      "bboxes": [
+        [
+          427.43145751953125,
+          85.9053726196289,
+          501.56158447265625,
+          100.3323745727539
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.97,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "ec776b4c",
+      "text": "sameer.kulkarni@lakeside-hospital.example",
+      "category": "EMAIL",
+      "start_char": 1325,
+      "end_char": 1366,
+      "page_num": 2,
+      "bbox": [
+        62.692909240722656,
+        100.9053726196289,
+        274.6564025878906,
+        115.3323745727539
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          100.9053726196289,
+          274.6564025878906,
+          115.3323745727539
+        ]
+      ],
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "2ecfc274",
+      "text": "N1234567",
+      "category": "ID",
+      "start_char": 1441,
+      "end_char": 1449,
+      "page_num": 2,
+      "bbox": [
+        168.32290649414062,
+        115.9053726196289,
+        223.7628936767578,
+        130.33236694335938
+      ],
+      "bboxes": [
+        [
+          168.32290649414062,
+          115.9053726196289,
+          223.7628936767578,
+          130.33236694335938
+        ]
+      ],
+      "source": "rule:GenericIDRecognizer",
+      "confidence": 0.98,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "f3274678",
+      "text": "XYZ1234567",
+      "category": "ID",
+      "start_char": 1464,
+      "end_char": 1474,
+      "page_num": 2,
+      "bbox": [
+        280.368408203125,
+        115.9053726196289,
+        351.5689392089844,
+        130.33236694335938
+      ],
+      "bboxes": [
+        [
+          280.368408203125,
+          115.9053726196289,
+          351.5689392089844,
+          130.33236694335938
+        ]
+      ],
+      "source": "rule:GenericIDRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "44230c2d",
+      "text": "-26-1177\n2026-04-05",
+      "category": "BILL",
+      "start_char": 1552,
+      "end_char": 1571,
+      "page_num": 2,
+      "bbox": [
+        232.7716064453125,
+        186.38035583496094,
+        389.0713195800781,
+        199.433349609375
+      ],
+      "bboxes": [
+        [
+          232.7716064453125,
+          186.38035583496094,
+          290.3321228027344,
+          199.433349609375
+        ],
+        [
+          340.4881896972656,
+          186.38035583496094,
+          389.0713195800781,
+          199.433349609375
+        ]
+      ],
+      "source": "similar",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "5a306826",
+      "text": "26-1178\n2026-04-05",
+      "category": "BILL",
+      "start_char": 1612,
+      "end_char": 1630,
+      "page_num": 2,
+      "bbox": [
+        232.7716064453125,
+        205.7803497314453,
+        389.0713195800781,
+        218.83334350585938
+      ],
+      "bboxes": [
+        [
+          232.7716064453125,
+          205.7803497314453,
+          290.3321228027344,
+          218.83334350585938
+        ],
+        [
+          340.4881896972656,
+          205.7803497314453,
+          389.0713195800781,
+          218.83334350585938
+        ]
+      ],
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "84b4aa06",
+      "text": "26-1179\n2026-04-05",
+      "category": "BILL",
+      "start_char": 1657,
+      "end_char": 1675,
+      "page_num": 2,
+      "bbox": [
+        232.7716064453125,
+        225.18035888671875,
+        389.0713195800781,
+        238.2333526611328
+      ],
+      "bboxes": [
+        [
+          232.7716064453125,
+          225.18035888671875,
+          290.3321228027344,
+          238.2333526611328
+        ],
+        [
+          340.4881896972656,
+          225.18035888671875,
+          389.0713195800781,
+          238.2333526611328
+        ]
+      ],
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "6b47e9bb",
+      "text": "Fatima Sheikh",
+      "category": "NAME",
+      "start_char": 1760,
+      "end_char": 1773,
+      "page_num": 2,
+      "bbox": [
+        396.48797607421875,
+        267.5053405761719,
+        463.5935363769531,
+        281.9323425292969
+      ],
+      "bboxes": [
+        [
+          396.48797607421875,
+          267.5053405761719,
+          428.57598876953125,
+          281.9323425292969
+        ],
+        [
+          431.4949951171875,
+          267.5053405761719,
+          463.5935363769531,
+          281.9323425292969
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "91316254",
+      "text": "fatima.sheikh@lakeside-hospital.example",
+      "category": "EMAIL",
+      "start_char": 1775,
+      "end_char": 1814,
+      "page_num": 2,
+      "bbox": [
+        62.692909240722656,
+        282.5053405761719,
+        262.41339111328125,
+        296.9323425292969
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          282.5053405761719,
+          262.41339111328125,
+          296.9323425292969
+        ]
+      ],
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "86823a7b",
+      "text": "Priya Nair",
+      "category": "NAME",
+      "start_char": 1904,
+      "end_char": 1914,
+      "page_num": 2,
+      "bbox": [
+        216.80142211914062,
+        297.5053405761719,
+        265.8049011230469,
+        311.9323425292969
+      ],
+      "bboxes": [
+        [
+          216.80142211914062,
+          297.5053405761719,
+          240.7204132080078,
+          311.9323425292969
+        ],
+        [
+          243.639404296875,
+          297.5053405761719,
+          265.8049011230469,
+          311.9323425292969
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "3fe1b356",
+      "text": "Priya Nair",
+      "category": "NAME",
+      "start_char": 1938,
+      "end_char": 1948,
+      "page_num": 2,
+      "bbox": [
+        71.44991302490234,
+        346.50537109375,
+        120.45341491699219,
+        360.932373046875
+      ],
+      "bboxes": [
+        [
+          71.44991302490234,
+          346.50537109375,
+          95.36891174316406,
+          360.932373046875
+        ],
+        [
+          98.28791046142578,
+          346.50537109375,
+          120.45341491699219,
+          360.932373046875
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "b904f435",
+      "text": "Priya N",
+      "category": "NAME",
+      "start_char": 2047,
+      "end_char": 2054,
+      "page_num": 2,
+      "bbox": [
+        62.692909240722656,
+        391.50537109375,
+        100.0309066772461,
+        405.932373046875
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          391.50537109375,
+          86.61190795898438,
+          405.932373046875
+        ],
+        [
+          89.53091430664062,
+          391.50537109375,
+          100.0309066772461,
+          405.932373046875
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.9,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "7850fe07",
+      "text": "5 April 2026\n\nSYNTHETIC TEST DATA - all names, numbers and addresses are fictional\nPage 3\n\nVendor Letter - Medical Records Digitisation\n\nTo,\nMr. Vikram Singh Rathore\nDirector, DocuSafe Solutions\nNo. 7, Park Street, Kolkata, West Bengal 700016",
+      "category": "ADDRESS",
+      "start_char": 2062,
+      "end_char": 2304,
+      "page_num": 2,
+      "bbox": [
+        56.692909240722656,
+        61.57286834716797,
+        538.5827026367188,
+        810.2660522460938
+      ],
+      "bboxes": [
+        [
+          90.7069091796875,
+          406.50537109375,
+          96.54490661621094,
+          420.932373046875
+        ],
+        [
+          99.46391296386719,
+          406.50537109375,
+          120.46392059326172,
+          420.932373046875
+        ],
+        [
+          123.38291931152344,
+          406.50537109375,
+          146.7349090576172,
+          420.932373046875
+        ],
+        [
+          56.692909240722656,
+          799.2740478515625,
+          102.0289077758789,
+          810.2660522460938
+        ],
+        [
+          104.2529067993164,
+          799.2740478515625,
+          124.7009048461914,
+          810.2660522460938
+        ],
+        [
+          126.9249038696289,
+          799.2740478515625,
+          148.26089477539062,
+          810.2660522460938
+        ],
+        [
+          150.48489379882812,
+          799.2740478515625,
+          153.14889526367188,
+          810.2660522460938
+        ],
+        [
+          155.37289428710938,
+          799.2740478515625,
+          163.37289428710938,
+          810.2660522460938
+        ],
+        [
+          165.59689331054688,
+          799.2740478515625,
+          191.82888793945312,
+          810.2660522460938
+        ],
+        [
+          194.05288696289062,
+          799.2740478515625,
+          225.17288208007812,
+          810.2660522460938
+        ],
+        [
+          227.39688110351562,
+          799.2740478515625,
+          240.74087524414062,
+          810.2660522460938
+        ],
+        [
+          242.96487426757812,
+          799.2740478515625,
+          279.8688659667969,
+          810.2660522460938
+        ],
+        [
+          282.0928649902344,
+          799.2740478515625,
+          293.6528625488281,
+          810.2660522460938
+        ],
+        [
+          295.8768615722656,
+          799.2740478515625,
+          322.9968566894531,
+          810.2660522460938
+        ],
+        [
+          513.230712890625,
+          799.2740478515625,
+          531.9107055664062,
+          810.2660522460938
+        ],
+        [
+          534.1347045898438,
+          799.2740478515625,
+          538.5827026367188,
+          810.2660522460938
+        ],
+        [
+          62.692909240722656,
+          61.57286834716797,
+          117.81291198730469,
+          83.60487365722656
+        ],
+        [
+          122.26091003417969,
+          61.57286834716797,
+          166.70892333984375,
+          83.60487365722656
+        ],
+        [
+          171.15692138671875,
+          61.57286834716797,
+          176.48492431640625,
+          83.60487365722656
+        ],
+        [
+          180.93292236328125,
+          61.57286834716797,
+          239.62091064453125,
+          83.60487365722656
+        ],
+        [
+          244.06890869140625,
+          61.57286834716797,
+          308.08489990234375,
+          83.60487365722656
+        ],
+        [
+          312.53289794921875,
+          61.57286834716797,
+          399.6528625488281,
+          83.60487365722656
+        ],
+        [
+          62.692909240722656,
+          91.9053726196289,
+          77.86540985107422,
+          106.3323745727539
+        ],
+        [
+          62.692909240722656,
+          106.9053726196289,
+          77.85491180419922,
+          121.3323745727539
+        ],
+        [
+          80.77391052246094,
+          106.9053726196289,
+          113.43941497802734,
+          121.3323745727539
+        ],
+        [
+          116.35841369628906,
+          106.9053726196289,
+          143.2069091796875,
+          121.3323745727539
+        ],
+        [
+          146.12591552734375,
+          106.9053726196289,
+          183.47439575195312,
+          121.3323745727539
+        ],
+        [
+          62.692909240722656,
+          121.9053726196289,
+          102.36190795898438,
+          136.33236694335938
+        ],
+        [
+          105.2809066772461,
+          121.9053726196289,
+          151.3863983154297,
+          136.33236694335938
+        ],
+        [
+          154.30540466308594,
+          121.9053726196289,
+          197.49191284179688,
+          136.33236694335938
+        ],
+        [
+          62.692909240722656,
+          136.90536499023438,
+          79.0309066772461,
+          151.33236694335938
+        ],
+        [
+          81.94991302490234,
+          136.90536499023438,
+          90.7069091796875,
+          151.33236694335938
+        ],
+        [
+          93.62591552734375,
+          136.90536499023438,
+          115.21391296386719,
+          151.33236694335938
+        ],
+        [
+          118.1329116821289,
+          136.90536499023438,
+          149.06591796875,
+          151.33236694335938
+        ],
+        [
+          151.98489379882812,
+          136.90536499023438,
+          189.92140197753906,
+          151.33236694335938
+        ],
+        [
+          192.84039306640625,
+          136.90536499023438,
+          216.7593994140625,
+          151.33236694335938
+        ],
+        [
+          219.67840576171875,
+          136.90536499023438,
+          252.36489868164062,
+          151.33236694335938
+        ],
+        [
+          255.28390502929688,
+          136.90536499023438,
+          290.3118896484375,
+          151.33236694335938
+        ]
+      ],
+      "source": "rule:PinCodeAnchoredAddressRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "46bf8c76",
+      "text": "vikram@docusafe-solutions.example",
+      "category": "EMAIL",
+      "start_char": 2305,
+      "end_char": 2338,
+      "page_num": 3,
+      "bbox": [
+        62.692909240722656,
+        151.90536499023438,
+        234.39939880371094,
+        166.33236694335938
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          151.90536499023438,
+          234.39939880371094,
+          166.33236694335938
+        ]
+      ],
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "95930bb9",
+      "text": "+91 98300 44556",
+      "category": "PHONE",
+      "start_char": 2341,
+      "end_char": 2356,
+      "page_num": 3,
+      "bbox": [
+        242.9674072265625,
+        151.90536499023438,
+        324.993408203125,
+        166.33236694335938
+      ],
+      "bboxes": [
+        [
+          242.9674072265625,
+          151.90536499023438,
+          260.7754211425781,
+          166.33236694335938
+        ],
+        [
+          263.69439697265625,
+          151.90536499023438,
+          292.8843994140625,
+          166.33236694335938
+        ],
+        [
+          295.80340576171875,
+          151.90536499023438,
+          324.993408203125,
+          166.33236694335938
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.93,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "8aa8bceb",
+      "text": "Mr. Rathore",
+      "category": "NAME",
+      "start_char": 2363,
+      "end_char": 2374,
+      "page_num": 3,
+      "bbox": [
+        88.36540985107422,
+        172.90536499023438,
+        146.7139129638672,
+        187.33236694335938
+      ],
+      "bboxes": [
+        [
+          88.36540985107422,
+          172.90536499023438,
+          103.52741241455078,
+          187.33236694335938
+        ],
+        [
+          106.4464111328125,
+          172.90536499023438,
+          146.7139129638672,
+          187.33236694335938
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "d4ad03f4",
+      "text": "Neha Kapoor",
+      "category": "NAME",
+      "start_char": 2582,
+      "end_char": 2593,
+      "page_num": 3,
+      "bbox": [
+        88.37591552734375,
+        223.90536499023438,
+        150.24191284179688,
+        238.33236694335938
+      ],
+      "bboxes": [
+        [
+          88.37591552734375,
+          223.90536499023438,
+          113.47091674804688,
+          238.33236694335938
+        ],
+        [
+          116.3899154663086,
+          223.90536499023438,
+          150.24191284179688,
+          238.33236694335938
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.9,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "23a0d743",
+      "text": "neha.kapoor@lakeside-hospital.example",
+      "category": "EMAIL",
+      "start_char": 2595,
+      "end_char": 2632,
+      "page_num": 3,
+      "bbox": [
+        153.16090393066406,
+        223.90536499023438,
+        349.3953857421875,
+        238.33236694335938
+      ],
+      "bboxes": [
+        [
+          153.16090393066406,
+          223.90536499023438,
+          349.3953857421875,
+          238.33236694335938
+        ]
+      ],
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.96,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "1efbb4d1",
+      "text": "+91 98111 23456",
+      "category": "PHONE",
+      "start_char": 2634,
+      "end_char": 2649,
+      "page_num": 3,
+      "bbox": [
+        352.31439208984375,
+        223.90536499023438,
+        440.75604248046875,
+        238.33236694335938
+      ],
+      "bboxes": [
+        [
+          352.31439208984375,
+          223.90536499023438,
+          370.1224060058594,
+          238.33236694335938
+        ],
+        [
+          373.0414123535156,
+          223.90536499023438,
+          402.2314758300781,
+          238.33236694335938
+        ],
+        [
+          405.1504821777344,
+          223.90536499023438,
+          440.75604248046875,
+          238.33236694335938
+        ]
+      ],
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.93,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "cf6445d1",
+      "text": "Dr. Sameer Kulkarni",
+      "category": "NAME",
+      "start_char": 2680,
+      "end_char": 2699,
+      "page_num": 3,
+      "bbox": [
+        62.692909240722656,
+        274.9053649902344,
+        157.21389770507812,
+        289.3323669433594
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          274.9053649902344,
+          76.68940734863281,
+          289.3323669433594
+        ],
+        [
+          79.60841369628906,
+          274.9053649902344,
+          116.3689193725586,
+          289.3323669433594
+        ],
+        [
+          119.28791809082031,
+          274.9053649902344,
+          157.21389770507812,
+          289.3323669433594
+        ]
+      ],
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "12882a6c",
+      "text": "Lakeside Multispeciality",
+      "category": "NAME",
+      "start_char": 2717,
+      "end_char": 2741,
+      "page_num": 3,
+      "bbox": [
+        62.692909240722656,
+        304.9053649902344,
+        172.9744110107422,
+        319.3323669433594
+      ],
+      "bboxes": [
+        [
+          62.692909240722656,
+          304.9053649902344,
+          104.71391296386719,
+          319.3323669433594
+        ],
+        [
+          107.6329116821289,
+          304.9053649902344,
+          172.9744110107422,
+          319.3323669433594
+        ]
+      ],
+      "source": "rule:NamePropagation",
+      "confidence": 0.4,
+      "accepted": false,
+      "rejected_by_user": true
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "36115347": "[NAME_4]",
+    "91316254": "[EMAIL_3]",
+    "9d08ba14": "[NAME_1]",
+    "ef050af3": "[NAME_1]",
+    "4580b00d": "[NAME_1]",
+    "f285a1e5": "[NAME_1]",
+    "d274a2ec": "[NAME_2]",
+    "a93f3494": "[NAME_2]",
+    "3df2f873": "[NAME_2]",
+    "86823a7b": "[NAME_2]",
+    "3fe1b356": "[NAME_2]",
+    "7587f0a8": "[NAME_3]",
+    "fb9f8b49": "[NAME_3]",
+    "595cbc8f": "[NAME_4]",
+    "cf6445d1": "[NAME_4]",
+    "69f294e6": "[NAME_4]",
+    "6b47e9bb": "[NAME_5]",
+    "b904f435": "[NAME_6]",
+    "d4ad03f4": "[NAME_7]",
+    "5b003762": "[NAME_8]",
+    "8aa8bceb": "[NAME_9]",
+    "6273d385": "[ADDRESS_1]",
+    "55cdf379": "[ADDRESS_2]",
+    "7850fe07": "[ADDRESS_3]",
+    "44230c2d": "[BILL_1]",
+    "5a306826": "[BILL_2]",
+    "84b4aa06": "[BILL_3]",
+    "60a36899": "[EMAIL_1]",
+    "ec776b4c": "[EMAIL_2]",
+    "46bf8c76": "[EMAIL_4]",
+    "23a0d743": "[EMAIL_5]",
+    "c65b68dd": "[ID_1]",
+    "2ecfc274": "[ID_2]",
+    "f3274678": "[ID_3]",
+    "cc4aeab0": "[PHONE_1]",
+    "ae041598": "[PHONE_2]",
+    "eb272de3": "[PHONE_3]",
+    "e52b2c98": "[PHONE_4]",
+    "95930bb9": "[PHONE_5]",
+    "1efbb4d1": "[PHONE_6]"
+  },
+  "ambiguity_flags": [
+    {
+      "span_id": "5b003762",
+      "text": "Mrs. Nair",
+      "reason": "Ambiguous name 'Mrs. Nair' matches multiple individuals sharing a surname. Counted as separate entity."
+    }
+  ],
+  "summary": null
+}

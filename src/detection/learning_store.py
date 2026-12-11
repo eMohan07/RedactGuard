@@ -195,6 +195,8 @@ class LearningStore:
         """
         self.remembered.clear()
         self.suppressed.clear()
+        self.doc_suppressed.clear()
+        self.learned_prefixes.clear()
         self.total_corrections_logged = 0
 
         success = True

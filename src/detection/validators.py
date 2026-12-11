@@ -82,10 +82,12 @@ def validate_uan_format(uan_str: str) -> bool:
 def validate_phone_digits(phone_str: str, surrounding_context: str = "") -> bool:
     """
     Validates phone number:
-    - Must have between 7 and 13 digits.
+    - Standard domestic phone numbers have 7-11 digits (mobile: 10, landline with STD: 10-11, US/Canada: 10-11).
+    - Numbers with 12-13 digits are ONLY valid phone numbers if they explicitly start with '+' (international E.164 country code e.g. +91 98765 43210).
+    - 12-digit numbers without '+' are ALWAYS Aadhaar, UAN, Account, Card, or ID numbers, NEVER phone numbers.
+    - 4-4-4 formatted numbers (e.g. 2345 6789 0123) are Aadhaar or card IDs, NEVER phone numbers.
     - Rejects dates (ISO, UK/India formats) and trivial repetitions like '0000000000'.
-    - Rejects strings starting with years like '2024-' which are invoice/reference years.
-    - Rejects strings preceded by Account / Bank / Card / ID / Invoice keywords.
+    - Rejects strings preceded by Account / Bank / Card / ID / Aadhaar / UIDAI / Invoice keywords.
     """
     clean = phone_str.strip()
     # Reject dates
@@ -97,22 +99,38 @@ def validate_phone_digits(phone_str: str, surrounding_context: str = "") -> bool
     if re.fullmatch(r"(?:19|20)\d{2}[-]\d{3,5}", clean):
         return False
 
-    # Check if context clearly says this is an account or financial ID, not a phone
-    if surrounding_context:
-        lower_ctx = surrounding_context.lower()
-        account_indicators = [
-            "acct", "account", "a/c", "card number", "card no", "bank", "savings", 
-            "current a/c", "invoice", "inv no", "order #", "policy no", "claim no", 
-            "emp no", "employee id", "staff id", "customer id", "cust id", "gstin", "ifsc"
-        ]
-        if any(ind in lower_ctx for ind in account_indicators):
-            return False
+    # Reject 4-4-4 Aadhaar / debit card format: e.g. 2345 6789 0123, 1234-5678-9012
+    if re.fullmatch(r"\d{4}[-.\s]\d{4}[-.\s]\d{4}", clean):
+        return False
 
     digits = re.sub(r"\D", "", clean)
+    has_plus = clean.startswith("+")
+
+    # Check if context clearly indicates an ID, account, Aadhaar, or financial reference, not a phone
+    if surrounding_context and not has_plus:
+        lower_ctx = surrounding_context.lower()
+        # Look for direct labeling prefixes immediately preceding the digits
+        prefix_pattern = r"(?:aadhaar|uidai|uid|national id|card(?:\s*no)?|acct|account|bank|savings|invoice|inv(?:\s*no)?|order(?:\s*#)?|policy(?:\s*no)?|claim(?:\s*no)?|emp(?:\s*id|\s*no)?|customer(?:\s*id)?|cust(?:\s*id)?|gstin|ifsc|uan|pan|ssn|passport|dl)[:\s#-]*" + re.escape(clean.lower())
+        if re.search(prefix_pattern, lower_ctx):
+            return False
+
+    # If no '+', domestic numbers cannot have 12 or more digits!
+    # (12 digits without '+' is Aadhaar, UAN, Bank Account, or Card, NEVER a phone)
+    if not has_plus and len(digits) >= 12:
+        return False
+
+    # A valid phone number must have between 7 and 13 digits (12-13 digits only with '+')
     if len(digits) < 7 or len(digits) > 13:
         return False
-    if len(set(digits)) == 1:
+
+    # Domestic landline/mobile without '+' can have at most 11 digits (e.g. 020-25678901 = 11, 09876543210 = 11)
+    if not has_plus and len(digits) > 11:
         return False
+
+    # Reject all identical digits (e.g. 0000000000, 9999999999)
+    if len(set(digits)) <= 2:
+        return False
+
     return True
 
 # Context words that signal a number or code is NOT a personal ID or account
@@ -121,6 +139,14 @@ NON_PII_CONTEXT_KEYWORDS = [
     "ticket", "tck", "case", "flight", "bp", "pulse", "spo2", "vitals", "amount",
     "txn", "transaction", "pnr", "tracking", "model", "version"
 ]
+
+# Building, apartment, housing society, and locality suffixes
+BUILDING_LOCALITY_SUFFIXES = {
+    "view", "heights", "gardens", "garden", "towers", "tower", "enclave",
+    "residency", "apartments", "apartment", "villas", "villa", "greens", "court",
+    "plaza", "arcade", "manor", "crest", "estate", "hills", "hill", "meadows",
+    "valley", "springs", "park", "colony", "society", "complex", "hub", "residence"
+}
 
 # Patterns for non-PII codes (e.g. product code PX-2024-77, dates, vitals)
 NON_PII_PATTERNS = [
@@ -144,7 +170,15 @@ NON_NAME_PHRASES = {
     "cloud computing", "cloud operations", "security protocol", "access key",
     "affected host", "compromised account", "immediate mitigation", "advanced machine learning",
     "cyber security", "operating system", "software development",
+    # Physical Security & IT Infrastructure
+    "replace the badge", "screen lock", "badge reader", "workstation locked",
+    "workstation accessed", "card reader", "access card", "badge log", "badge logs",
+    "standard operating procedure", "human resources", "quality assurance",
+    "incident investigation", "forensic audit", "legal consultation",
+    "terms and conditions", "terms conditions", "response plan", "incident response plan",
     # Document Sections & Business Headings
+    "senior data analyst", "facilities supervisor", "identity verification", "parties involved",
+    "investigation report", "hr incident investigation report", "case summary",
     "quarterly results", "key findings", "discussion points", "amount due",
     "action items", "status update", "annual meeting", "social security",
     "permanent account", "student name", "internal grievance", "emergency contact",
@@ -152,9 +186,11 @@ NON_NAME_PHRASES = {
     "leased premises", "security deposit", "primary contact", "user name",
     "caller name", "executive summary", "financial summary", "meeting notes",
     "performance review", "support ticket", "board minutes", "annual report",
-    "terms and conditions", "governing law", "scope of work", "severability",
+    "governing law", "scope of work", "severability",
     "booking reference", "ip address", "reported by", "ciso contact",
-    "revoked aws access", "vp operations",
+    "revoked aws access", "vp operations", "head of security",
+    # Locality & Building names
+    "lake view", "sunrise heights", "palm court", "green valley", "tech park",
     # Organizations, Companies & Institutions
     "amazon web services", "acme solutions pvt", "apex technologies inc",
     "sinai community health", "indian institute", "nova analytics",

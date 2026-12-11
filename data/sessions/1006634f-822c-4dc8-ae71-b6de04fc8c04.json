@@ -1,0 +1,84 @@
+{
+  "session_id": "1006634f-822c-4dc8-ae71-b6de04fc8c04",
+  "filename": "doc_12_executive_bio.txt",
+  "file_type": "txt",
+  "full_text": "SPEAKER PROFILE\nName: Tanvi Rao\nDesignation: Vice President at a Mumbai fintech startup\nContact: tanvi.rao [at] fintechleaders dot org\nMobile: +91 98111 22334\nBiography: Tanvi has 15 years experience leading payment gateway security.",
+  "tmp_path": null,
+  "spans": [
+    {
+      "id": "ce674a53",
+      "text": "Tanvi Rao",
+      "category": "NAME",
+      "start_char": 22,
+      "end_char": 31,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e46f6035",
+      "text": "tanvi.rao [at] fintechleaders dot org",
+      "category": "EMAIL",
+      "start_char": 97,
+      "end_char": 134,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "409983d2",
+      "text": "+91 98111 22334",
+      "category": "PHONE",
+      "start_char": 143,
+      "end_char": 158,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e90817de",
+      "text": "Tanvi",
+      "category": "NAME",
+      "start_char": 170,
+      "end_char": 175,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NamePropagation:BareToken",
+      "confidence": 0.72,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [
+    {
+      "id": "b16c46b5",
+      "original_text": "Vice President at a Mumbai fintech startup",
+      "risk_type": "Executive Role + Localized Organization",
+      "explanation": "Combining an executive title with city characteristics narrows identity down to 1-2 individuals.",
+      "suggested_generalization": "a senior corporate enterprise executive",
+      "start_char": 45,
+      "end_char": 87
+    }
+  ],
+  "tag_map": {
+    "ce674a53": "[NAME_1]",
+    "e90817de": "[NAME_1]",
+    "e46f6035": "[EMAIL_1]",
+    "409983d2": "[PHONE_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

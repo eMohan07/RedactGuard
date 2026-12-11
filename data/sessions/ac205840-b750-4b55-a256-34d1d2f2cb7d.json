@@ -1,0 +1,59 @@
+{
+  "session_id": "ac205840-b750-4b55-a256-34d1d2f2cb7d",
+  "filename": "doc_03_vendor_invoice.txt",
+  "file_type": "txt",
+  "full_text": "VENDOR INVOICE\nInvoice No: INV-2024-9982\nDate: 2024-09-30\nVendor: Acme Solutions Pvt Ltd\nContact: Rajesh Gupta\nEmail: accounts@acmesolutions.com\nAccount Number: 981273645102\nProduct Code: PX-2024-77\nAmount Due: INR 45,000",
+  "tmp_path": null,
+  "spans": [
+    {
+      "id": "f2548a46",
+      "text": "Rajesh Gupta",
+      "category": "NAME",
+      "start_char": 98,
+      "end_char": 110,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": false,
+      "rejected_by_user": false
+    },
+    {
+      "id": "ede71430",
+      "text": "accounts@acmesolutions.com",
+      "category": "EMAIL",
+      "start_char": 118,
+      "end_char": 144,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    },
+    {
+      "id": "52199c64",
+      "text": "981273645102",
+      "category": "ID",
+      "start_char": 161,
+      "end_char": 173,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:GenericIDRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "f2548a46": "[NAME_1]",
+    "ede71430": "[EMAIL_1]",
+    "52199c64": "[ID_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

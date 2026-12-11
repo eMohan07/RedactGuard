@@ -1,0 +1,44 @@
+{
+  "session_id": "ac47426e-1c42-4e92-9bb3-6e76a9f5cd1c",
+  "filename": "batch_test.txt",
+  "file_type": "txt",
+  "full_text": "Name: Alice Smith. Email: alice@example.com.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmpp6z9gica.txt",
+  "spans": [
+    {
+      "id": "172e2330",
+      "text": "Alice Smith",
+      "category": "NAME",
+      "start_char": 6,
+      "end_char": 17,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "466186ba",
+      "text": "alice@example.com",
+      "category": "EMAIL",
+      "start_char": 26,
+      "end_char": 43,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "172e2330": "[NAME_1]",
+    "466186ba": "[EMAIL_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

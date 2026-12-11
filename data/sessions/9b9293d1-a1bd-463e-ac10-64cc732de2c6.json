@@ -1,0 +1,59 @@
+{
+  "session_id": "9b9293d1-a1bd-463e-ac10-64cc732de2c6",
+  "filename": "manual_sim_test.txt",
+  "file_type": "txt",
+  "full_text": "Lead officer: Vikram Malhotra. Later, Vikram Malhotra approved the release. Also V. Malhotra attended.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmp9uivjzfb.txt",
+  "spans": [
+    {
+      "id": "a987b433",
+      "text": "Vikram Malhotra",
+      "category": "NAME",
+      "start_char": 14,
+      "end_char": 29,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "89a45e4e",
+      "text": "Vikram Malhotra",
+      "category": "NAME",
+      "start_char": 38,
+      "end_char": 53,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e55c7407",
+      "text": "Also V. Malhotra",
+      "category": "NAME",
+      "start_char": 76,
+      "end_char": 92,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.92,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "a987b433": "[NAME_1]",
+    "89a45e4e": "[NAME_1]",
+    "e55c7407": "[NAME_2]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

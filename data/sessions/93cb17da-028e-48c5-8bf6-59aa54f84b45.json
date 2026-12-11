@@ -1,0 +1,97 @@
+{
+  "session_id": "93cb17da-028e-48c5-8bf6-59aa54f84b45",
+  "filename": "test.txt",
+  "file_type": "txt",
+  "full_text": "Primary Patient: Richa Sharma. Alternative: R. Sharma. Email: richa@example.com. Phone: +91 98230 12345. She is the CFO of a Pune-based firm.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmphdlj12rd.txt",
+  "spans": [
+    {
+      "id": "23628c22",
+      "text": "Richa Sharma",
+      "category": "NAME",
+      "start_char": 17,
+      "end_char": 29,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": true
+    },
+    {
+      "id": "0b07d60b",
+      "text": "R. Sharma",
+      "category": "NAME",
+      "start_char": 44,
+      "end_char": 53,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": true
+    },
+    {
+      "id": "ea400f07",
+      "text": "richa@example.com. Phone",
+      "category": "EMAIL",
+      "start_char": 62,
+      "end_char": 86,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e80bf205",
+      "text": "+91 98230 12345",
+      "category": "PHONE",
+      "start_char": 88,
+      "end_char": 103,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e2294ad0",
+      "text": "Pune",
+      "category": "ADDRESS",
+      "start_char": 125,
+      "end_char": 129,
+      "page_num": null,
+      "bbox": null,
+      "bboxes": null,
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [
+    {
+      "id": "26d408c0",
+      "original_text": "the CFO of a Pune-based firm",
+      "risk_type": "Executive Role + Localized Organization",
+      "explanation": "Combining an executive title with city characteristics narrows identity down to 1-2 individuals.",
+      "suggested_generalization": "a senior corporate enterprise executive",
+      "start_char": 112,
+      "end_char": 140
+    }
+  ],
+  "tag_map": {
+    "e2294ad0": "[ADDRESS_1]",
+    "ea400f07": "[EMAIL_1]",
+    "e80bf205": "[PHONE_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

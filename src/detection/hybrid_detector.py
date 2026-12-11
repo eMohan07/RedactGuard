@@ -1,7 +1,7 @@
 from typing import List, Tuple
 from src.detection.schemas import DetectedSpan
 from src.detection.rules.regex_rules import detect_by_rules, is_valid_name
-from src.detection.validators import is_likely_non_pii
+from src.detection.validators import is_likely_non_pii, validate_phone_digits
 from src.detection.slm.model_client import LocalSLMClient
 from src.detection.learning_store import LearningStore
 from src.detection.gliner_detector import GLiNERDetector
@@ -61,6 +61,8 @@ class HybridDetector:
             surrounding = text[ctx_start:ctx_end]
             if s.category == "NAME" and not is_valid_name(s.text):
                 continue
+            if s.category == "PHONE" and not validate_phone_digits(s.text, surrounding):
+                continue
             if is_likely_non_pii(s.text, surrounding):
                 continue
             gliner_spans.append(s)
@@ -74,6 +76,8 @@ class HybridDetector:
                 ctx_end = min(len(text), s.end_char + 40)
                 surrounding = text[ctx_start:ctx_end]
                 if s.category == "NAME" and not is_valid_name(s.text):
+                    continue
+                if s.category == "PHONE" and not validate_phone_digits(s.text, surrounding):
                     continue
                 if is_likely_non_pii(s.text, surrounding):
                     continue

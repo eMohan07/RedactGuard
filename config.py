@@ -9,6 +9,8 @@ class Config:
     UPLOAD_DIR: Path = BASE_DIR / "uploads"
     OUTPUT_DIR: Path = BASE_DIR / "outputs"
     MODELS_DIR: Path = BASE_DIR / "models"
+    DATA_DIR: Path = BASE_DIR / "data"
+    SESSIONS_DIR: Path = BASE_DIR / "data" / "sessions"
     
     # Redaction formatting
     # Modes: "TOKEN" (e.g. [REDACTED: EMAIL]), "BLOCK" (█████), or "HASH" ([REDACTED: a8b3])
@@ -34,6 +36,8 @@ def ensure_directories():
     config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    config.SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
     return config
 
 if __name__ == "__main__":

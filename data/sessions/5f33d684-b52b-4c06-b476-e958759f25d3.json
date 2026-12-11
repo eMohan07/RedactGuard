@@ -1,0 +1,74 @@
+{
+  "session_id": "5f33d684-b52b-4c06-b476-e958759f25d3",
+  "filename": "doc_02_medical_intake.txt",
+  "file_type": "txt",
+  "full_text": "PATIENT CLINICAL INTAKE\nDate: 12-05-2024\nPatient Name: Anand Kulkarni\nDate of Birth: 1985-08-22\nAadhaar Number: 3678 4590 1234\nMobile: +91 94220 54321\nAddress: 12 Shivaji Nagar, Pune, MH 411005\nVitals: BP 120/80 mmHg, Pulse 72 bpm. Ref # MED-8891.",
+  "tmp_path": null,
+  "spans": [
+    {
+      "id": "21cf4712",
+      "text": "Anand Kulkarni",
+      "category": "NAME",
+      "start_char": 55,
+      "end_char": 69,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    },
+    {
+      "id": "e0d9fcdd",
+      "text": "3678 4590 1234",
+      "category": "ID",
+      "start_char": 112,
+      "end_char": 126,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:AadhaarRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    },
+    {
+      "id": "1aa050e5",
+      "text": "+91 94220 54321",
+      "category": "PHONE",
+      "start_char": 135,
+      "end_char": 150,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    },
+    {
+      "id": "0c991774",
+      "text": "12 Shivaji Nagar, Pune, MH 411005",
+      "category": "ADDRESS",
+      "start_char": 160,
+      "end_char": 193,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PinCodeAnchoredAddressRecognizer",
+      "confidence": 0.99,
+      "accepted": false,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "21cf4712": "[NAME_1]",
+    "0c991774": "[ADDRESS_1]",
+    "e0d9fcdd": "[ID_1]",
+    "1aa050e5": "[PHONE_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

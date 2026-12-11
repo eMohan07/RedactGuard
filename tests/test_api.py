@@ -211,3 +211,73 @@ def test_reject_span_and_rejected_by_user_flag():
     assert reapproved["accepted"] is True
     assert reapproved["rejected_by_user"] is False
 
+
+def test_custom_categories_financial_confidential_and_export():
+    from src.detection.rules.regex_rules import normalize_category
+    assert normalize_category("FINANCIAL") == "FINANCIAL"
+    assert normalize_category("finance") == "FINANCIAL"
+    assert normalize_category("CONFIDENTIAL") == "CONFIDENTIAL"
+
+    sample_text = (
+        "Account No 9876 5432 1098 has balance $250,000. "
+        "Code name: Project\nApollo is strictly secret."
+    )
+    files = {"file": ("fin_conf.txt", sample_text.encode("utf-8"), "text/plain")}
+    upload_res = client.post("/api/upload", files=files)
+    assert upload_res.status_code == 200
+    session_id = upload_res.json()["session_id"]
+
+    # Override auto-detected ID span with FINANCIAL
+    fin_res = client.post("/api/spans/add", json={
+        "session_id": session_id,
+        "text": "9876 5432 1098",
+        "category": "FINANCIAL"
+    })
+    assert fin_res.status_code == 200
+    fin_spans = [s for s in fin_res.json()["spans"] if "9876 5432 1098" in s["text"]]
+    assert len(fin_spans) == 1
+    assert fin_spans[0]["category"] == "FINANCIAL"
+
+    # Add CONFIDENTIAL span with collapsed whitespace (browser selection across newline)
+    conf_res = client.post("/api/spans/add", json={
+        "session_id": session_id,
+        "text": "Project Apollo",
+        "category": "CONFIDENTIAL"
+    })
+    assert conf_res.status_code == 200
+    conf_spans = [s for s in conf_res.json()["spans"] if s["category"] == "CONFIDENTIAL"]
+    assert len(conf_spans) == 1
+
+    # Export should succeed and contain [FINANCIAL_1] and [CONFIDENTIAL_1]
+    exp_res = client.get(f"/api/export/{session_id}?format=txt&mask_style=INDEXED")
+    assert exp_res.status_code == 200
+    assert "[FINANCIAL_1]" in exp_res.text
+    assert "[CONFIDENTIAL_1]" in exp_res.text
+    assert "9876 5432 1098" not in exp_res.text
+
+    from src.server.app import learning_store
+    learning_store.remembered.clear()
+    learning_store.suppressed.clear()
+    learning_store.save()
+
+
+def test_large_file_upload_and_export():
+    # ~2.5 MB text file
+    block = "Log entry: Status OK. Reference note without PII.\n" * 500
+    large_text = ("Contact: Alice Vance, Email: alice@example.com.\n" + block * 100).encode("utf-8")
+    assert len(large_text) > 2 * 1024 * 1024
+
+    files = {"file": ("large_doc.txt", large_text, "text/plain")}
+    upload_res = client.post("/api/upload", files=files)
+    assert upload_res.status_code == 200
+    data = upload_res.json()
+    session_id = data["session_id"]
+
+    # Approve all detected spans and export
+    batch_res = client.post("/api/spans/batch_update", json={"session_id": session_id, "accepted": True})
+    assert batch_res.status_code == 200
+
+    exp_res = client.get(f"/api/export/{session_id}?format=txt&mask_style=INDEXED")
+    assert exp_res.status_code == 200
+    assert "alice@example.com" not in exp_res.text
+

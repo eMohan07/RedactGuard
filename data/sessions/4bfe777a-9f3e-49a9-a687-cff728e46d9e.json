@@ -1,0 +1,44 @@
+{
+  "session_id": "4bfe777a-9f3e-49a9-a687-cff728e46d9e",
+  "filename": "incident.txt",
+  "file_type": "txt",
+  "full_text": "On 3 March 2026, John Doe reported an incident. Email is john@test.com.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmpccvwzr3m.txt",
+  "spans": [
+    {
+      "id": "f358e4ad",
+      "text": "John Doe",
+      "category": "NAME",
+      "start_char": 17,
+      "end_char": 25,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NamePropagation",
+      "confidence": 0.9,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "53708d73",
+      "text": "john@test.com",
+      "category": "EMAIL",
+      "start_char": 57,
+      "end_char": 70,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "f358e4ad": "[NAME_1]",
+    "53708d73": "[EMAIL_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

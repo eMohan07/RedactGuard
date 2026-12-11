@@ -1,7 +1,8 @@
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class DetectedSpan(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(description="Unique identifier for span")
     text: str = Field(description="Extracted sensitive text value")
     category: str = Field(description="Entity category e.g. NAME, EMAIL, PHONE, ADDRESS, ID")

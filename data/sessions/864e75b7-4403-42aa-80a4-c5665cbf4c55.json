@@ -1,0 +1,44 @@
+{
+  "session_id": "864e75b7-4403-42aa-80a4-c5665cbf4c55",
+  "filename": "sum_test.txt",
+  "file_type": "txt",
+  "full_text": "Patient Name: Robert Hernandez. Phone: 312-555-0199. Prescribed Atorvastatin.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmp113gnyqa.txt",
+  "spans": [
+    {
+      "id": "f58331e3",
+      "text": "Robert Hernandez",
+      "category": "NAME",
+      "start_char": 14,
+      "end_char": 30,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "4873323e",
+      "text": "312-555-0199",
+      "category": "PHONE",
+      "start_char": 39,
+      "end_char": 51,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.97,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "f58331e3": "[NAME_1]",
+    "4873323e": "[PHONE_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

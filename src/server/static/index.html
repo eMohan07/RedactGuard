@@ -938,6 +938,8 @@
     padding: 1px 6px;
     border-radius: 4px;
     margin-left: 5px;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   /* Candidate Card */
@@ -1021,7 +1023,7 @@
 
   /* Selection Permission Card */
   #selectionPopup {
-    position: absolute;
+    position: fixed;
     display: none;
     background: var(--card-bg);
     border: 1px solid var(--border);
@@ -1030,10 +1032,45 @@
     border-radius: 10px;
     box-shadow: 0 14px 36px rgba(0,0,0,0.45);
     z-index: 1000;
-    width: 320px;
+    width: 340px;
     max-width: 95vw;
     flex-direction: column;
     gap: 8px;
+  }
+  .entity-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .entity-radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s ease;
+  }
+  .entity-radio-pill:hover {
+    border-color: var(--gpt-green);
+    color: var(--text-primary);
+  }
+  .entity-radio-pill input[type="radio"] {
+    accent-color: var(--gpt-green);
+    margin: 0;
+    cursor: pointer;
+  }
+  .entity-radio-pill.selected {
+    background: var(--gpt-green-soft);
+    border-color: var(--gpt-green);
+    color: var(--gpt-green-text);
   }
   #selectionPopup .popup-header {
     display: flex;
@@ -1301,6 +1338,13 @@
         <option value="GENERIC">Generic [REDACTED]</option>
       </select>
 
+      <!-- Export Format Selector -->
+      <select id="exportFormatSelect" title="Export File Format & Styling" style="font-size:0.8rem; padding:6px 10px; border-radius:6px; background:var(--card-bg); color:var(--text-primary); border:1px solid var(--border); cursor:pointer;">
+        <option value="auto">📄 Clean Redacted PDF (No Black Boxes)</option>
+        <option value="txt">📝 Plain Text (.txt)</option>
+        <option value="pdf_blackout">⬛ PDF with Blackout Bars</option>
+      </select>
+
       <button class="btn-outline" id="btnSummary">📝 Safe Summary</button>
       <button class="btn-primary" id="btnExport">💾 Export Verified</button>
     </div>
@@ -1339,7 +1383,7 @@
         <textarea class="chatgpt-textarea" id="directTextInput" rows="3" placeholder="Paste your document text here (clinical notes, customer records, NDA agreements, invoices, transcripts)..."></textarea>
         <div class="chatgpt-input-actions">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button class="btn-outline btn-sm" onclick="document.getElementById('fileInput').click()">
+            <button class="btn-outline btn-sm" onclick="const fi = document.getElementById('fileInput'); fi.value = ''; fi.click();">
               📎 Attach PDF / TXT
             </button>
             <input type="text" id="directDocName" placeholder="Document Name (e.g. report.txt)" style="padding: 4px 8px; font-size: 0.75rem; width: 170px;">
@@ -1477,19 +1521,13 @@
             </div>
             <div class="popup-body">
               <div>Add <strong id="selectedTextSnippet" style="color:var(--gpt-green); font-family:var(--font-mono); word-break:break-all;"></strong> as a sensitive PII entity?</div>
-              <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
-                <label for="selCategory" style="font-size:0.75rem; font-weight:600; color:var(--text-muted); min-width:44px;">Type:</label>
-                <select id="selCategory" style="flex:1; padding:4px 8px; border-radius:6px; font-size:0.78rem; background:var(--input-bg); color:var(--text-primary); border:1px solid var(--border);">
-                  <option value="NAME">NAME (Person)</option>
-                  <option value="EMAIL">EMAIL</option>
-                  <option value="PHONE">PHONE</option>
-                  <option value="ADDRESS">ADDRESS</option>
-                  <option value="ID">ID (Passport / SSN)</option>
-                  <option value="ORGANIZATION">ORGANIZATION</option>
-                  <option value="FINANCIAL">FINANCIAL</option>
-                  <option value="CONFIDENTIAL">CONFIDENTIAL</option>
-                  <option value="DATE">DATE</option>
-                </select>
+              <div style="margin-top:6px;">
+                <div style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">Select Entity Type:</div>
+                <div id="selCategoryRadios" class="entity-radio-group"></div>
+                <div style="display:flex; gap:5px; margin-top:6px;">
+                  <input type="text" id="popupNewEntityInput" placeholder="Add entity (e.g. FINANCIAL, CONFIDENTIAL)..." style="flex:1; padding:3px 7px; border-radius:6px; font-size:0.73rem; background:var(--input-bg); color:var(--text-primary); border:1px solid var(--border);">
+                  <button id="btnPopupAddEntity" type="button" class="btn-sm btn-outline" style="font-size:0.72rem; padding:3px 8px; white-space:nowrap;">+ Entity</button>
+                </div>
               </div>
             </div>
             <div class="popup-actions">
@@ -1530,22 +1568,19 @@
 
         <!-- Integrated Entity Selector & Manual Redaction Bar -->
         <div style="padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel-header-bg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <input type="text" id="manualTextInput" placeholder="Type entity name or text to redact..." style="flex: 1; min-width: 130px; font-size: 0.8rem;" title="Enter custom entity name (e.g. SSN, PASSPORT) or text to redact">
+          <input type="text" id="manualTextInput" placeholder="Add entity (e.g. FINANCIAL) or text to redact..." style="flex: 1; min-width: 130px; font-size: 0.8rem;" title="Enter a custom entity name to add it to selection, or enter text from document to redact">
           
           <select id="entitySortSelect" style="font-size: 0.8rem; font-weight: 600; cursor: pointer;" title="Select entity to sort / filter candidates">
             <option value="ALL">Show All</option>
-            <option value="EMAIL">EMAIL</option>
-            <option value="ADDRESS">ADDRESS</option>
             <option value="NAME">NAME</option>
+            <option value="EMAIL">EMAIL</option>
             <option value="PHONE">PHONE</option>
+            <option value="ADDRESS">ADDRESS</option>
             <option value="ID">ID</option>
-            <option value="ORGANIZATION">ORGANIZATION</option>
-            <option value="FINANCIAL">FINANCIAL</option>
-            <option value="CONFIDENTIAL">CONFIDENTIAL</option>
-            <option value="DATE">DATE</option>
           </select>
 
-          <button class="btn-primary btn-sm" id="btnManualAdd" style="white-space: nowrap;">+ Add Redaction</button>
+          <button class="btn-outline btn-sm" id="btnAddEntityType" style="white-space: nowrap;" title="Add custom entity type to radio selection">+ Add Entity</button>
+          <button class="btn-primary btn-sm" id="btnManualAdd" style="white-space: nowrap;" title="Redact entered text under selected entity">+ Redact Text</button>
 
           <label style="display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; user-select: none;">
             <input type="checkbox" id="chkFilterOnly">
@@ -1654,9 +1689,76 @@ const entitySortSelect = document.getElementById('entitySortSelect');
 const chkFilterOnly = document.getElementById('chkFilterOnly');
 const activeEntityStatus = document.getElementById('activeEntityStatus');
 const btnManualAdd = document.getElementById('btnManualAdd');
+const btnAddEntityType = document.getElementById('btnAddEntityType');
 const manualTextInput = document.getElementById('manualTextInput');
-const selCategory = document.getElementById('selCategory');
+const selCategoryRadios = document.getElementById('selCategoryRadios');
+const popupNewEntityInput = document.getElementById('popupNewEntityInput');
+const btnPopupAddEntity = document.getElementById('btnPopupAddEntity');
 const btnPurgeLearning = document.getElementById('btnPurgeLearning');
+
+const CORE_ENTITIES = ["NAME", "EMAIL", "PHONE", "ADDRESS", "ID"];
+let customEntities = [];
+let selectedPopupCategory = "NAME";
+
+function getAllAvailableEntities() {
+  const all = [...CORE_ENTITIES];
+  for (const c of customEntities) {
+    if (!all.includes(c)) all.push(c);
+  }
+  return all;
+}
+
+function renderPopupCategoryRadios(activeCat = null) {
+  if (!selCategoryRadios) return;
+  if (activeCat) selectedPopupCategory = activeCat.toUpperCase();
+  const entities = getAllAvailableEntities();
+  if (!entities.includes(selectedPopupCategory)) {
+    selectedPopupCategory = entities[0] || "NAME";
+  }
+  selCategoryRadios.innerHTML = "";
+  entities.forEach((cat) => {
+    const label = document.createElement('label');
+    label.className = `entity-radio-pill ${cat === selectedPopupCategory ? 'selected' : ''}`;
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'popupEntityCategory';
+    radio.value = cat;
+    radio.checked = (cat === selectedPopupCategory);
+    radio.addEventListener('change', () => {
+      selectedPopupCategory = cat;
+      selCategoryRadios.querySelectorAll('.entity-radio-pill').forEach(p => p.classList.remove('selected'));
+      label.classList.add('selected');
+    });
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(cat));
+    selCategoryRadios.appendChild(label);
+  });
+}
+
+function getSelectedPopupCategory() {
+  const checked = selCategoryRadios ? selCategoryRadios.querySelector('input[name="popupEntityCategory"]:checked') : null;
+  return checked ? checked.value : (selectedPopupCategory || "NAME");
+}
+
+function registerCustomEntity(rawName) {
+  const cleanCat = (rawName || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+  if (!cleanCat) return null;
+  if (!CORE_ENTITIES.includes(cleanCat) && !customEntities.includes(cleanCat)) {
+    customEntities.push(cleanCat);
+  }
+  if (entitySortSelect) {
+    const exists = Array.from(entitySortSelect.options).some(o => o.value.toUpperCase() === cleanCat);
+    if (!exists) {
+      const opt = document.createElement('option');
+      opt.value = cleanCat;
+      opt.textContent = cleanCat;
+      entitySortSelect.appendChild(opt);
+    }
+  }
+  renderPopupCategoryRadios(cleanCat);
+  return cleanCat;
+}
+renderPopupCategoryRadios("NAME");
 
 // Sidebar toggle & collapse handlers
 let isDraggingSidebarSplitter = false;
@@ -1886,15 +1988,42 @@ function saveHistoryItem(session) {
   let hist = getHistory();
   hist = hist.filter(h => h.session_id !== session.session_id);
   const count = (session.spans && Array.isArray(session.spans)) ? session.spans.length : 0;
+
+  // Avoid exceeding browser localStorage quota on large files (> 250KB)
+  const isLarge = (session.full_text && session.full_text.length > 250000);
+  const storedSession = isLarge
+    ? {
+        session_id: session.session_id,
+        filename: session.filename,
+        file_type: session.file_type,
+        is_large_truncated: true,
+        spans: []
+      }
+    : session;
+
   hist.unshift({
     session_id: session.session_id,
     filename: session.filename,
     candidates_count: count,
     timestamp: new Date().toISOString(),
-    session_data: session
+    session_data: storedSession
   });
   if (hist.length > 25) hist = hist.slice(0, 25);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+  } catch (e) {
+    // Trim history on QuotaExceededError so large uploads never crash
+    try {
+      hist = hist.slice(0, 5).map(h => ({
+        session_id: h.session_id,
+        filename: h.filename,
+        candidates_count: h.candidates_count,
+        timestamp: h.timestamp,
+        session_data: null
+      }));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+    } catch (_) {}
+  }
   renderHistoryList();
 }
 
@@ -1940,13 +2069,32 @@ function renderHistoryList() {
 }
 
 function loadSessionFromHistory(item) {
-  if (item && item.session_data) {
-    currentSession = item.session_data;
-    cachedSummary = "";
-    selectedIndex = 0;
-    switchView('highlights');
-    renderAll();
+  if (!item || !item.session_data || item.session_data.is_large_truncated) {
+    showToast("⚠️ Large document content is not cached in browser history. Please re-upload the file.");
+    return;
   }
+  currentSession = item.session_data;
+  cachedSummary = "";
+  selectedIndex = 0;
+  switchView('highlights');
+  renderAll();
+
+  // Sync session state to server so export / summarize works immediately
+  try {
+    fetch('/api/session/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: currentSession.session_id,
+        filename: currentSession.filename || "document.pdf",
+        file_type: currentSession.file_type || "pdf",
+        full_text: currentSession.full_text || "",
+        spans: currentSession.spans || [],
+        tag_map: currentSession.tag_map || {},
+        ambiguity_flags: currentSession.ambiguity_flags || []
+      })
+    });
+  } catch (_) {}
 }
 renderHistoryList();
 
@@ -1959,13 +2107,25 @@ async function uploadFileDirectly(file) {
   if (chkUseSLM && chkUseSLM.checked) {
     formData.append('use_slm', 'true');
   }
-  docTitle.textContent = `Analyzing ${file.name}...`;
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+  docTitle.textContent = file.size > 1024 * 1024
+    ? `Analyzing ${file.name} (${sizeMB} MB)...`
+    : `Analyzing ${file.name}...`;
 
   try {
     const res = await fetch('/api/upload', { method: 'POST', body: formData });
     if (!res.ok) {
-      const err = await res.json();
-      alert("Error: " + (err.detail || "Upload failed"));
+      let errMsg = `Upload failed (HTTP ${res.status})`;
+      try {
+        const err = await res.json();
+        errMsg = err.detail || errMsg;
+      } catch (_) {
+        try {
+          const txt = await res.text();
+          if (txt) errMsg = txt;
+        } catch (_) {}
+      }
+      alert("Error: " + errMsg);
       docTitle.textContent = "Document Viewer";
       return;
     }
@@ -1978,6 +2138,7 @@ async function uploadFileDirectly(file) {
     renderAll();
   } catch (err) {
     alert("Connection error: " + err);
+    docTitle.textContent = "Document Viewer";
   }
 }
 
@@ -2140,15 +2301,15 @@ function populateEntityOptions() {
       opt.value = cat;
       opt.textContent = cat;
       entitySortSelect.appendChild(opt);
-      if (selCategory) {
-        const popOpt = document.createElement('option');
-        popOpt.value = cat;
-        popOpt.textContent = cat;
-        selCategory.appendChild(popOpt);
-      }
+    }
+    if (!CORE_ENTITIES.includes(cat) && !customEntities.includes(cat)) {
+      customEntities.push(cat);
     }
   });
-  entitySortSelect.value = currentVal;
+  renderPopupCategoryRadios();
+  if (Array.from(entitySortSelect.options).some(o => o.value === currentVal)) {
+    entitySortSelect.value = currentVal;
+  }
 }
 
 function renderAll() {
@@ -2222,11 +2383,89 @@ function copyRedactedText() {
   alert("Clean redacted text copied to clipboard!");
 }
 
+async function triggerFileDownload(url, fallbackFilename) {
+  try {
+    showToast("⏳ Preparing verified export...");
+    let res = await fetch(url);
+    if (!res.ok) {
+      let errMsg = `Export failed (HTTP ${res.status})`;
+      try {
+        const err = await res.json();
+        errMsg = err.detail || errMsg;
+      } catch (_) {
+        try {
+          const txt = await res.text();
+          if (txt) errMsg = txt;
+        } catch (_) {}
+      }
+
+      // AUTO-HEAL: If session was lost on server (e.g. server reload/restart), re-sync session and retry!
+      if ((res.status === 404 || errMsg.includes("Session not found")) && currentSession && currentSession.session_id) {
+        showToast("🔄 Restoring session with server...");
+        try {
+          const syncRes = await fetch('/api/session/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: currentSession.session_id,
+              filename: currentSession.filename || "document.pdf",
+              file_type: currentSession.file_type || "pdf",
+              full_text: currentSession.full_text || "",
+              spans: currentSession.spans || [],
+              tag_map: currentSession.tag_map || {},
+              ambiguity_flags: currentSession.ambiguity_flags || []
+            })
+          });
+          if (syncRes.ok) {
+            const retryUrl = url.replace(/_t=\d+/, `_t=${new Date().getTime()}`);
+            res = await fetch(retryUrl);
+            if (!res.ok) {
+              try {
+                const err = await res.json();
+                errMsg = err.detail || `Export failed (HTTP ${res.status})`;
+              } catch (_) {
+                try {
+                  const txt = await res.text();
+                  if (txt) errMsg = txt;
+                } catch (_) {}
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!res.ok) {
+        alert("Export Error: " + errMsg);
+        return;
+      }
+    }
+    const blob = await res.blob();
+    let filename = fallbackFilename || "redacted_export";
+    const disp = res.headers.get("Content-Disposition") || "";
+    const match = disp.match(/filename="?([^";]+)"?/i);
+    if (match && match[1]) {
+      filename = match[1];
+    }
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    showToast(`✓ Downloaded ${filename}`);
+  } catch (err) {
+    alert("Export connection error: " + err);
+  }
+}
+
 function downloadRedactedFromPreview() {
   if (!currentSession) return;
   const maskStyle = maskStyleSelect ? maskStyleSelect.value : "INDEXED";
   const ts = new Date().getTime();
-  window.location.href = `/api/export/${currentSession.session_id}?format=txt&mask_style=${maskStyle}&_t=${ts}`;
+  const url = `/api/export/${currentSession.session_id}?format=txt&mask_style=${maskStyle}&_t=${ts}`;
+  triggerFileDownload(url, `redacted_${maskStyle.toLowerCase()}_${currentSession.filename || 'document'}.txt`);
 }
 
 function renderRedactedPreview() {
@@ -2256,7 +2495,7 @@ function renderRedactedPreview() {
 
   // Render with styled badges for tags
   let html = escapeHtml(text);
-  html = html.replace(/(\[(?:NAME|EMAIL|PHONE|ADDRESS|ID|ORGANIZATION|FINANCIAL|CONFIDENTIAL|DATE|REDACTED[^\]]*)_\d+\]|\[REDACTED[^\]]*\]|&lt;[A-Z_]+_[a-f0-9]+&gt;|█{4,}|\*{4,})/g,
+  html = html.replace(/(\[[A-Z0-9_]+_\d+\]|\[REDACTED[^\]]*\]|&lt;[A-Z0-9_]+_[a-f0-9]+&gt;|█{4,}|\*{4,})/g,
     '<span class="redacted-tag-pill">$1</span>'
   );
   redactedViewer.innerHTML = html;
@@ -2750,39 +2989,55 @@ async function rejectAllPending() {
 
 // Mouse Text Selection for Redaction
 let currentSelection = "";
+function extractCleanSelectionText(sel) {
+  if (!sel || sel.rangeCount === 0) return "";
+  try {
+    const range = sel.getRangeAt(0);
+    const fragment = range.cloneContents();
+    const temp = document.createElement('div');
+    temp.appendChild(fragment);
+    // Strip UI badge tags so selecting across highlighted spans never captures "[NAME_1] · 95%"
+    temp.querySelectorAll('.badge-tag').forEach(b => b.remove());
+    return temp.textContent || "";
+  } catch (e) {
+    return sel.toString() || "";
+  }
+}
+
 docViewer.addEventListener('mouseup', () => {
   const sel = window.getSelection();
-  let str = sel ? sel.toString().trim() : "";
+  let str = extractCleanSelectionText(sel).trim();
   // Strip outer quotes, brackets, and trailing sentence punctuation
   str = str.replace(/^[«"'`“”‘’(\[{]+|[»"'`“”‘’\)\]}]+$/g, '').replace(/[:,;]+$/, '').trim();
   if (str.endsWith('.') && !/^[A-Za-z]\.$|^(?:Mr|Mrs|Ms|Dr|Prof)\.$/i.test(str)) {
     str = str.slice(0, -1).trim();
   }
-  if (str && str.length > 1) {
+  if (str && str.length >= 1) {
     currentSelection = str;
     selectedTextSnippet.textContent = `"${str.length > 28 ? str.substring(0, 28) + '...' : str}"`;
-    // Smart default: if capitalized name or title, default category to NAME
-    if (/^(?:(?:Dr\.|Mr\.|Mrs\.|Ms\.|Prof\.)\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*$/i.test(str) || /^[A-Z]\.\s*[A-Z][a-z]+$/.test(str)) {
-      if (selCategory) selCategory.value = "NAME";
-    } else if (/@|\.(?:com|org|net|edu|gov|io)\b/i.test(str)) {
-      if (selCategory) selCategory.value = "EMAIL";
+    // Smart default category (preserve custom category if user explicitly selected one, otherwise auto-guess core type)
+    let smartCat = null;
+    if (/@|\.(?:com|org|net|edu|gov|io)\b/i.test(str)) {
+      smartCat = "EMAIL";
     } else if (/(?:\+\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/.test(str)) {
-      if (selCategory) selCategory.value = "PHONE";
-    } else if (/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}/i.test(str)) {
-      if (selCategory) selCategory.value = "DATE";
+      smartCat = "PHONE";
+    } else if (/^(?:(?:Dr\.|Mr\.|Mrs\.|Ms\.|Prof\.)\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*$/.test(str) || /^[A-Z]\.\s*[A-Z][a-z]+$/.test(str)) {
+      smartCat = "NAME";
     }
+    renderPopupCategoryRadios(smartCat || getSelectedPopupCategory());
     try {
       const range = sel.getRangeAt(0);
       const rect = range.getBoundingClientRect();
-      const popupWidth = 320;
-      let left = rect.left + window.scrollX;
-      if (left + popupWidth > window.innerWidth - 20) {
-        left = window.innerWidth - popupWidth - 20;
+      const popupWidth = 340;
+      const popupHeight = 180;
+      let left = rect.left;
+      if (left + popupWidth > window.innerWidth - 16) {
+        left = window.innerWidth - popupWidth - 16;
       }
       if (left < 10) left = 10;
-      let top = rect.top + window.scrollY - 135;
+      let top = rect.top - popupHeight - 8;
       if (top < 10) {
-        top = rect.bottom + window.scrollY + 10;
+        top = Math.min(rect.bottom + 8, window.innerHeight - popupHeight - 10);
       }
       selectionPopup.style.left = `${left}px`;
       selectionPopup.style.top = `${top}px`;
@@ -2810,36 +3065,65 @@ document.addEventListener('mousedown', (e) => {
 
 async function addManualSpan(text, category) {
   if (!currentSession || !text) return;
-  const res = await fetch('/api/spans/add', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      session_id: currentSession.session_id,
-      text: text,
-      category: category
-    })
-  });
-  if (res.ok) {
-    const data = await res.json();
-    currentSession.spans = data.spans;
-    currentSession.tag_map = data.tag_map;
-    currentSession.ambiguity_flags = data.ambiguity_flags;
-    candidateCount.textContent = currentSession.spans.length;
-    cachedSummary = "";
-    saveHistoryItem(currentSession);
-    renderDocument();
-    renderCandidates();
-    if (currentView === 'redacted') renderRedactedPreview();
-    if (currentView === 'analysis') renderAnalysisTable();
-    if (data.learning_stats) {
-      learningStatsBadge.textContent = `🧠 Detector learned from ${data.learning_stats.total_corrections} corrections`;
+  try {
+    const res = await fetch('/api/spans/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: currentSession.session_id,
+        text: text,
+        category: category
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      currentSession.spans = data.spans;
+      currentSession.tag_map = data.tag_map;
+      currentSession.ambiguity_flags = data.ambiguity_flags;
+      candidateCount.textContent = currentSession.spans.length;
+      cachedSummary = "";
+      saveHistoryItem(currentSession);
+      populateEntityOptions();
+      renderDocument();
+      renderCandidates();
+      if (currentView === 'redacted') renderRedactedPreview();
+      if (currentView === 'analysis') renderAnalysisTable();
+      if (data.learning_stats) {
+        learningStatsBadge.textContent = `🧠 Detector learned from ${data.learning_stats.total_corrections} corrections`;
+      }
+      showToast(`✓ Added "${text.length > 24 ? text.substring(0, 24) + '...' : text}" as ${category}`);
+    } else {
+      let errMsg = "Could not add selected text as entity.";
+      try {
+        const err = await res.json();
+        errMsg = err.detail || errMsg;
+      } catch (_) {}
+      showToast(`⚠️ ${errMsg}`);
     }
+  } catch (err) {
+    showToast(`⚠️ Connection error: ${err}`);
   }
+}
+
+if (btnPopupAddEntity && popupNewEntityInput) {
+  btnPopupAddEntity.onclick = () => {
+    const newCat = registerCustomEntity(popupNewEntityInput.value);
+    if (newCat) {
+      popupNewEntityInput.value = "";
+      showToast(`✓ Added entity "${newCat}" — now click "Add as PII"`);
+    }
+  };
+  popupNewEntityInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      btnPopupAddEntity.click();
+    }
+  });
 }
 
 btnRedactSelection.onclick = () => {
   if (currentSelection) {
-    const cat = selCategory ? selCategory.value : "NAME";
+    const cat = getSelectedPopupCategory();
     addManualSpan(currentSelection, cat);
     selectionPopup.style.display = "none";
     window.getSelection().removeAllRanges();
@@ -2849,7 +3133,7 @@ btnRedactSelection.onclick = () => {
 if (btnRedactSelectionSimilar) {
   btnRedactSelectionSimilar.onclick = () => {
     if (currentSelection) {
-      const cat = selCategory ? selCategory.value : "NAME";
+      const cat = getSelectedPopupCategory();
       redactSimilar(currentSelection, cat);
       selectionPopup.style.display = "none";
       window.getSelection().removeAllRanges();
@@ -2876,7 +3160,7 @@ if (btnRejectSelection) {
           await fetch('/api/learning/allowlist', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ term: currentSelection, category: selCategory ? selCategory.value : "NAME" })
+            body: JSON.stringify({ term: currentSelection, category: getSelectedPopupCategory() })
           });
           showToast(`✗ Added "${currentSelection}" to suppressed list`);
         } catch (e) {}
@@ -2884,6 +3168,25 @@ if (btnRejectSelection) {
       selectionPopup.style.display = "none";
       window.getSelection().removeAllRanges();
     }
+  };
+}
+
+if (btnAddEntityType && manualTextInput) {
+  btnAddEntityType.onclick = () => {
+    const rawVal = manualTextInput.value.trim();
+    if (!rawVal) {
+      manualTextInput.focus();
+      return;
+    }
+    const cleanCat = registerCustomEntity(rawVal);
+    if (cleanCat && entitySortSelect) {
+      entitySortSelect.value = cleanCat;
+      selectedEntity = cleanCat;
+      renderCandidates();
+      if (currentView === 'analysis') renderAnalysisTable();
+      showToast(`✓ Entity "${cleanCat}" added to selection. Highlight text in document to tag it.`);
+    }
+    manualTextInput.value = "";
   };
 }
 
@@ -2895,39 +3198,19 @@ if (btnManualAdd && manualTextInput) {
       return;
     }
 
-    const cleanCat = rawVal.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
-
-    if (cleanCat.length > 0 && entitySortSelect) {
-      let optExists = false;
-      for (let i = 0; i < entitySortSelect.options.length; i++) {
-        if (entitySortSelect.options[i].value.toUpperCase() === cleanCat) {
-          optExists = true;
-          break;
-        }
-      }
-      if (!optExists) {
-        const newOpt = document.createElement('option');
-        newOpt.value = cleanCat;
-        newOpt.textContent = cleanCat;
-        entitySortSelect.appendChild(newOpt);
-
-        if (selCategory) {
-          const popOpt = document.createElement('option');
-          popOpt.value = cleanCat;
-          popOpt.textContent = cleanCat;
-          selCategory.appendChild(popOpt);
-        }
-      }
-
-      entitySortSelect.value = cleanCat;
-      selectedEntity = cleanCat;
-    }
-
     if (currentSession && currentSession.full_text && currentSession.full_text.toLowerCase().includes(rawVal.toLowerCase())) {
-      await addManualSpan(rawVal, cleanCat || "NAME");
+      const targetCat = (selectedEntity && selectedEntity !== "ALL") ? selectedEntity : getSelectedPopupCategory();
+      await addManualSpan(rawVal, targetCat);
     } else {
+      // If text is not in the document, treat it as adding a custom entity type
+      const cleanCat = registerCustomEntity(rawVal);
+      if (cleanCat && entitySortSelect) {
+        entitySortSelect.value = cleanCat;
+        selectedEntity = cleanCat;
+      }
       renderCandidates();
       if (currentView === 'analysis') renderAnalysisTable();
+      showToast(`✓ Entity "${cleanCat}" added. Highlight text in document to tag it.`);
     }
 
     manualTextInput.value = "";
@@ -3066,11 +3349,12 @@ function downloadSummaryFile() {
   if (!currentSession) return;
   const maskStyle = maskStyleSelect ? maskStyleSelect.value : "INDEXED";
   const ts = new Date().getTime();
-  window.location.href = `/api/export_summary/${currentSession.session_id}?mask_style=${maskStyle}&_t=${ts}`;
+  const url = `/api/export_summary/${currentSession.session_id}?mask_style=${maskStyle}&_t=${ts}`;
+  triggerFileDownload(url, `summary_${maskStyle.toLowerCase()}_${currentSession.filename || 'document'}.txt`);
 }
 
 // Export Verified Document with Review Gating
-document.getElementById('btnExport').addEventListener('click', () => {
+document.getElementById('btnExport').addEventListener('click', async () => {
   if (!currentSession) { alert("Please upload a document first."); return; }
   
   // Review Gating Check: warn if any detected items are unreviewed / pending
@@ -3080,9 +3364,41 @@ document.getElementById('btnExport').addEventListener('click', () => {
     if (!proceed) return;
   }
 
+  // Ensure server session is synchronized
+  try {
+    await fetch('/api/session/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: currentSession.session_id,
+        filename: currentSession.filename || "document.pdf",
+        file_type: currentSession.file_type || "pdf",
+        full_text: currentSession.full_text || "",
+        spans: currentSession.spans || [],
+        tag_map: currentSession.tag_map || {},
+        ambiguity_flags: currentSession.ambiguity_flags || []
+      })
+    });
+  } catch (_) {}
+
+  const exportFormatSelect = document.getElementById('exportFormatSelect');
+  const chosenFmt = exportFormatSelect ? exportFormatSelect.value : "auto";
+  let fmt = currentSession.file_type || "pdf";
+  let blackoutParam = "";
+  if (chosenFmt === "txt") {
+    fmt = "txt";
+  } else if (chosenFmt === "pdf_blackout") {
+    fmt = "pdf";
+    blackoutParam = "&blackout=true";
+  } else if (chosenFmt === "auto") {
+    fmt = currentSession.file_type || "pdf";
+  }
+
   const maskStyle = maskStyleSelect ? maskStyleSelect.value : "INDEXED";
   const ts = new Date().getTime();
-  window.location.href = `/api/export/${currentSession.session_id}?format=${currentSession.file_type}&mask_style=${maskStyle}&_t=${ts}`;
+  const url = `/api/export/${currentSession.session_id}?format=${fmt}&mask_style=${maskStyle}${blackoutParam}&_t=${ts}`;
+  const ext = fmt === "txt" ? "txt" : (currentSession.file_type || "pdf");
+  triggerFileDownload(url, `redacted_${maskStyle.toLowerCase()}_${currentSession.filename || 'document'}.${ext}`);
 });
 
 // Keyboard Shortcuts: A (Approve), R (Reject), S (Similar), N/J (Next), P/K (Previous)
@@ -3149,6 +3465,45 @@ async function checkSystemStatus() {
   }
 }
 checkSystemStatus();
+
+let _toastTimer = null;
+function showToast(message, duration = 3500) {
+  let toast = document.getElementById("rgToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "rgToast";
+    toast.style.cssText = [
+      "position:fixed",
+      "bottom:24px",
+      "right:24px",
+      "z-index:9999",
+      "max-width:420px",
+      "padding:10px 16px",
+      "border-radius:8px",
+      "background:var(--card-bg, #242424)",
+      "color:var(--text-primary, #ececec)",
+      "border:1px solid var(--card-border, #333333)",
+      "box-shadow:0 8px 24px rgba(0,0,0,0.4)",
+      "font-size:0.85rem",
+      "line-height:1.4",
+      "opacity:0",
+      "transform:translateY(8px)",
+      "transition:opacity 0.2s ease, transform 0.2s ease",
+      "pointer-events:none"
+    ].join(";");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  // Force reflow so transition plays if re-triggered
+  void toast.offsetWidth;
+  toast.style.opacity = "1";
+  toast.style.transform = "translateY(0)";
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(8px)";
+  }, duration);
+}
 
 function escapeHtml(str) {
   if (!str) return "";

@@ -39,8 +39,21 @@ def merge_overlapping_spans(spans: List[DetectedSpan], full_text: Optional[str] 
                 suffix = s.text[overlap_offset:] if overlap_offset < len(s.text) else ""
                 new_text = cur.text + suffix
             
-            # Select higher-confidence category or retain primary
-            chosen_cat = cur.category if cur.confidence >= s.confidence else s.category
+            # Prefer explicit manual/similar category, otherwise higher-confidence category
+            cur_is_manual = cur.source in ("manual", "similar")
+            s_is_manual = s.source in ("manual", "similar")
+            if s_is_manual and not cur_is_manual:
+                chosen_cat = s.category
+                chosen_source = s.source
+            elif cur_is_manual and not s_is_manual:
+                chosen_cat = cur.category
+                chosen_source = cur.source
+            elif s.confidence > cur.confidence:
+                chosen_cat = s.category
+                chosen_source = s.source
+            else:
+                chosen_cat = cur.category
+                chosen_source = cur.source
             chosen_conf = max(cur.confidence, s.confidence)
             combined_bboxes = (cur.bboxes or []) + (s.bboxes or [])
 
@@ -49,6 +62,7 @@ def merge_overlapping_spans(spans: List[DetectedSpan], full_text: Optional[str] 
                 "end_char": new_end,
                 "text": new_text,
                 "category": chosen_cat,
+                "source": chosen_source,
                 "confidence": chosen_conf,
                 "bboxes": combined_bboxes if combined_bboxes else None
             })
@@ -228,13 +242,24 @@ def verify_redacted_text(
 
     # Collect explicitly rejected terms (user deliberate exceptions)
     rejected_terms = set()
+    rejected_tokens = set()
     for s in approved_spans:
         if not s.accepted and s.text.strip():
-            rejected_terms.add(s.text.strip().lower())
+            val = s.text.strip().lower()
+            rejected_terms.add(val)
+            for t in re.split(r"[\s,.-]+", val):
+                cleaned_t = t.strip(".,;:()[]{}\"'`").lower()
+                if len(cleaned_t) >= 2:
+                    rejected_tokens.add(cleaned_t)
     if rejected_spans:
         for s in rejected_spans:
             if s.text.strip():
-                rejected_terms.add(s.text.strip().lower())
+                val = s.text.strip().lower()
+                rejected_terms.add(val)
+                for t in re.split(r"[\s,.-]+", val):
+                    cleaned_t = t.strip(".,;:()[]{}\"'`").lower()
+                    if len(cleaned_t) >= 2:
+                        rejected_tokens.add(cleaned_t)
 
     # Layer 1: Check full needle strings of approved spans with word boundary sensitivity
     for s in approved_spans:
@@ -258,24 +283,39 @@ def verify_redacted_text(
         tokens = [t.strip(".,") for t in re.split(r"\s+", clean_name) if len(t.strip(".,")) >= 3]
         for tok in tokens:
             tok_lower = tok.lower()
+            if tok_lower in rejected_terms or tok_lower in rejected_tokens:
+                continue
             if (tok_lower not in COMMON_STOPWORDS and 
                 tok_lower not in DISALLOWED_NAME_TOKENS and 
                 tok_lower not in STREET_SUFFIXES):
-                # Search for unmasked bare token with word boundary
-                if re.search(r"\b" + re.escape(tok) + r"\b", redacted_text, flags=re.IGNORECASE):
+                # Search for unmasked bare token with word boundary (not part of an unredacted email/url)
+                tok_pattern = r"(?<![A-Za-z0-9._%+-@])" + re.escape(tok) + r"(?![@A-Za-z0-9_.-])"
+                if re.search(tok_pattern, redacted_text, flags=re.IGNORECASE):
                     leaks.append(f"Constituent name token '{tok}' (from approved '{s.text}')")
 
     # Layer 3: Re-scan output text with autonomous rule detector
+    CRITICAL_STATUTORY_SOURCES = {
+        "rule:AadhaarRecognizer",
+        "rule:PanCardRecognizer"
+    }
     residual_detections = detect_by_rules(redacted_text)
-    placeholder_pattern = re.compile(r"^(\[(?:NAME|EMAIL|PHONE|ADDRESS|ID)_\d+\]|<[A-Z_]+_HMAC_[a-f0-9]+>|\[(?:NAME|EMAIL|PHONE|ADDRESS|ID|REDACTED[^\]]*)\]|█+|\*+)$")
+    placeholder_pattern = re.compile(r"^(\[[A-Z0-9_]+_\d+\]|<[A-Z0-9_]+_HMAC_[a-f0-9]+>|\[(?:[A-Z0-9_]+|REDACTED[^\]]*)\]|█+|\*+)$")
     for r_span in residual_detections:
         val = r_span.text.strip()
         if placeholder_pattern.match(val):
             continue
         val_lower = val.lower()
         # If user explicitly marked this term as rejected (e.g. false positive), do not flag as leak
-        if val_lower in rejected_terms or any(rt in val_lower or val_lower in rt for rt in rejected_terms):
+        if (val_lower in rejected_terms or 
+            val_lower in rejected_tokens or 
+            any(rt in val_lower or val_lower in rt for rt in rejected_terms)):
             continue
+
+        is_approved_leak = any(val_lower == s.text.strip().lower() for s in approved_spans if s.accepted)
+        is_critical_id = (r_span.source in CRITICAL_STATUTORY_SOURCES)
+        if not is_approved_leak and not is_critical_id:
+            continue
+
         leaks.append(f"Residual {r_span.category} '{val}' detected by post-export scanner")
 
     unique_leaks = list(dict.fromkeys(leaks))

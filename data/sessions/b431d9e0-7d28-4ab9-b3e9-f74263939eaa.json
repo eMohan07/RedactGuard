@@ -1,0 +1,59 @@
+{
+  "session_id": "b431d9e0-7d28-4ab9-b3e9-f74263939eaa",
+  "filename": "reject_test.txt",
+  "file_type": "txt",
+  "full_text": "Doctor: Anita Roy. Email: anita@hospital.org. Phone: 9876543210.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmpekr_llkz.txt",
+  "spans": [
+    {
+      "id": "6c9551e6",
+      "text": "Anita Roy",
+      "category": "NAME",
+      "start_char": 8,
+      "end_char": 17,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "2ae83db3",
+      "text": "anita@hospital.org. Phone",
+      "category": "EMAIL",
+      "start_char": 26,
+      "end_char": 51,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:EmailRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "271b7a04",
+      "text": "9876543210",
+      "category": "PHONE",
+      "start_char": 53,
+      "end_char": 63,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:PhoneRecognizer",
+      "confidence": 0.99,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "6c9551e6": "[NAME_1]",
+    "2ae83db3": "[EMAIL_1]",
+    "271b7a04": "[PHONE_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

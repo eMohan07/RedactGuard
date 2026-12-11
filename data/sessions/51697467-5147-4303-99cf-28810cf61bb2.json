@@ -1,0 +1,44 @@
+{
+  "session_id": "51697467-5147-4303-99cf-28810cf61bb2",
+  "filename": "fin_conf.txt",
+  "file_type": "txt",
+  "full_text": "Account No 9876 5432 1098 has balance $250,000. Code name: Project\nApollo is strictly secret.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmpisx6342c.txt",
+  "spans": [
+    {
+      "id": "907d63b0",
+      "text": "9876 5432 1098",
+      "category": "FINANCIAL",
+      "start_char": 11,
+      "end_char": 25,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "2bd7418a",
+      "text": "Project\nApollo",
+      "category": "CONFIDENTIAL",
+      "start_char": 59,
+      "end_char": 73,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "manual",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "2bd7418a": "[CONFIDENTIAL_1]",
+    "907d63b0": "[FINANCIAL_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

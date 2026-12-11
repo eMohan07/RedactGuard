@@ -11,7 +11,8 @@ from src.detection.validators import (
     validate_phone_digits,
     is_likely_non_pii,
     NON_NAME_PHRASES,
-    ORGANIZATION_INDICATORS
+    ORGANIZATION_INDICATORS,
+    BUILDING_LOCALITY_SUFFIXES
 )
 
 CATEGORY_MAP = {
@@ -21,7 +22,13 @@ CATEGORY_MAP = {
     "PHONE": "PHONE",
     "ADDRESS": "ADDRESS",
     "SSN": "ID",
-    "CREDIT_CARD": "ID",
+    "CREDIT_CARD": "FINANCIAL",
+    "FINANCE": "FINANCIAL",
+    "FINANCIAL": "FINANCIAL",
+    "CONFIDENTIAL": "CONFIDENTIAL",
+    "ORGANIZATION": "ORGANIZATION",
+    "ORG": "ORGANIZATION",
+    "DATE": "DATE",
     "IPV4": "ID",
     "GOV_ID": "ID",
     "STUDENT_ID": "ID",
@@ -29,7 +36,10 @@ CATEGORY_MAP = {
 }
 
 def normalize_category(cat: str) -> str:
-    return CATEGORY_MAP.get(cat.upper(), "ID")
+    cleaned = (cat or "").strip().upper()
+    if not cleaned:
+        return "ID"
+    return CATEGORY_MAP.get(cleaned, cleaned)
 
 DISALLOWED_NAME_TOKENS = {
     "name", "names", "title", "role", "position", "designation",
@@ -48,7 +58,17 @@ DISALLOWED_NAME_TOKENS = {
     "points", "findings", "results", "overview", "action", "items", "account",
     "savings", "transaction", "registered", "landline", "deposit", "premises",
     "operations", "host", "mitigation", "access", "key", "advanced", "learning",
-    "official", "direct", "site", "reliability", "case", "frequent", "flyer", "technology"
+    "official", "direct", "site", "reliability", "case", "frequent", "flyer", "technology",
+    "contact", "hr", "incident", "business",
+    "senior", "junior", "data", "analytics", "analyst", "facilities", "facility",
+    "supervisor", "supervision", "verification", "identity", "parties", "involved",
+    "investigation", "investigator", "coordinator", "consultant", "administrator", "admin",
+    "associate", "intern", "staff", "information", "details", "audit", "auditor", "security",
+    "badge", "reader", "screen", "lock", "workstation", "machine", "access", "authorisation", "authorization",
+    "replace", "standard", "procedure", "operating", "sop", "human", "resources", "emp",
+    "forensic", "investigation", "incident", "facilities", "terms", "conditions", "response",
+    "plan", "policy", "entry", "exit", "card", "view", "heights", "residency", "gardens", "towers", "apartments",
+    "records", "record", "digitisation", "digitization", "medical", "vendor", "letter", "discharge", "summary", "cardiology", "billing", "clinical", "follow-up", "helpline"
 }
 
 ORGANIZATION_KEYWORDS = {
@@ -85,7 +105,8 @@ COMMON_STOPWORDS = {
     "international", "global", "public", "private", "general", "special",
     "medical", "clinical", "technical", "financial", "legal", "corporate",
     "meeting", "notes", "agreement", "contract", "policy", "project", "quarterly",
-    "discussion", "findings", "results", "social", "security", "permanent"
+    "discussion", "findings", "results", "social", "security", "permanent",
+    "further", "to", "regarding"
 }
 
 def is_valid_name(name_str: str, allow_lowercase: bool = False) -> bool:
@@ -102,18 +123,18 @@ def is_valid_name(name_str: str, allow_lowercase: bool = False) -> bool:
     if not tokens:
         return False
 
-    # 2. Reject if ends with an address/street suffix (e.g. Dr. Strange Ave, Elm Street)
-    if tokens[-1] in STREET_SUFFIXES:
+    # 2. Reject if ends with an address/street/building suffix (e.g. Elm Street, Sunrise Heights, Lake View)
+    if tokens[-1] in STREET_SUFFIXES or tokens[-1] in BUILDING_LOCALITY_SUFFIXES:
+        return False
+    if len(tokens) >= 2 and any(t in BUILDING_LOCALITY_SUFFIXES for t in tokens):
         return False
 
     # 3. Filter out organizations, corporate indicators, and committees
     if any(t in ORGANIZATION_INDICATORS for t in tokens) or any(t in ORGANIZATION_KEYWORDS for t in tokens):
         return False
 
-    # 4. Filter out phrases where all tokens are disallowed words
-    if all(t in DISALLOWED_NAME_TOKENS for t in tokens):
-        return False
-    if len(tokens) == 1 and tokens[0] in DISALLOWED_NAME_TOKENS:
+    # 4. Filter out phrases containing ANY disallowed token
+    if any(t in DISALLOWED_NAME_TOKENS for t in tokens):
         return False
 
     # 5. Casing check
@@ -123,8 +144,10 @@ def is_valid_name(name_str: str, allow_lowercase: bool = False) -> bool:
             return False
 
     # 6. Reject if all tokens are generic stopwords/nouns (e.g., "Machine Learning", "Action Items")
-    if len(tokens) >= 2 and all(t in COMMON_STOPWORDS or t in DISALLOWED_NAME_TOKENS for t in tokens):
-        return False
+    if len(tokens) >= 2 and any(t in COMMON_STOPWORDS for t in tokens):
+        # Allow honorifics/initials, but reject phrases that start or end with stopwords like "The", "This", "Under"
+        if tokens[0] in COMMON_STOPWORDS or tokens[-1] in COMMON_STOPWORDS:
+            return False
 
     return True
 
@@ -186,7 +209,11 @@ class PresidioStyleRecognizer:
                     if not (validate_verhoeff_checksum(val) or has_ctx):
                         continue
                 elif self.name == "PhoneRecognizer":
-                    # Pass surrounding context to prevent capturing account/bank numbers
+                    # Check if match is immediately followed by more digits (e.g. partial match of a 12-digit Aadhaar/account number)
+                    trailing = text[end_char:min(len(text), end_char + 8)]
+                    if re.match(r"^[-.\s]?\d{2,}", trailing):
+                        continue
+                    # Pass surrounding context to prevent capturing account/bank/invoice numbers
                     if not validate_phone_digits(val, surrounding):
                         continue
                 elif self.validator_fn:
@@ -235,15 +262,15 @@ RECOGNIZERS = [
         category="PHONE",
         patterns=[
             # International format with country code (e.g. +44 20 7946 0958, +44-20-7946-0958)
-            {"regex": r"(?:(?<=\s)|(?<=\b)|^)\+\d{1,3}[-.\s]?(?:\(?\d{1,4}\)?[-.\s]?)?\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{3,4}\b", "score": 0.94},
+            {"regex": r"(?:(?<=\s)|(?<=\b)|^)\+\d{1,3}[-.\s]?(?:\(?\d{1,4}\)?[-.\s]?)?\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{3,4}(?!\s*[-.]?\s*\d)\b", "score": 0.94},
             # +91 mobiles: +91 98230 11223, +91-94220-54321
-            {"regex": r"(?:(?<=\s)|(?<=\b)|^)(?:\+91[-.\s]?)?[6-9]\d{4}[-.\s]?\d{5}\b", "score": 0.93},
+            {"regex": r"(?:(?<=\s)|(?<=\b)|^)(?:\+91[-.\s]?)?[6-9]\d{4}[-.\s]?\d{5}(?!\s*[-.]?\s*\d)\b", "score": 0.93},
             # STD Landlines: 020-25678901, 022-24123456, 020-66778899
-            {"regex": r"\b0\d{2,4}[-.\s]?\d{6,8}\b", "score": 0.91},
+            {"regex": r"\b0\d{2,4}[-.\s]?\d{6,8}(?!\s*[-.]?\s*\d)\b", "score": 0.91},
             # Standard 10-digit mobile: 9876543210
-            {"regex": r"\b[6-9]\d{9}\b", "score": 0.89},
+            {"regex": r"\b[6-9]\d{9}(?!\s*[-.]?\s*\d)\b", "score": 0.89},
             # International / US formats: +1-555-0199, (555) 234-5678
-            {"regex": r"(?:(?<=\s)|(?<=\b)|^)(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s])?\d{3,4}[-.\s]\d{4}\b", "score": 0.89}
+            {"regex": r"(?:(?<=\s)|(?<=\b)|^)(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s])?\d{3,4}[-.\s]\d{4}(?!\s*[-.]?\s*\d)\b", "score": 0.89}
         ],
         context_words=["phone", "mobile", "cell", "tel", "contact", "call", "landline", "direct", "registered"],
         validator_fn=validate_phone_digits
@@ -254,7 +281,7 @@ RECOGNIZERS = [
         name="AadhaarRecognizer",
         category="ID",
         patterns=[
-            {"regex": r"\b[2-9]\d{3}\s\d{4}\s\d{4}\b", "score": 0.98}
+            {"regex": r"\b[2-9]\d{3}[-.\s]\d{4}[-.\s]\d{4}\b", "score": 0.98}
         ],
         context_words=["aadhaar", "uidai", "national id", "identification"]
     ),
@@ -316,7 +343,7 @@ RECOGNIZERS = [
                     r"Member\s*ID|Patient\s*ID|User\s*ID|Student\s*ID|Registration\s*(?:No\.?|Number)|"
                     r"Reg\.?\s*No\.?|Citizen\s*ID|National\s*ID|Voter\s*ID|Voter\s*Card|Policy\s*(?:No\.?|Number)|"
                     r"Claim\s*(?:No\.?|Number)|Beneficiary\s*ID|Client\s*ID)(?:[:\s#–—-]+))"
-                    r"([A-Za-z0-9][A-Za-z0-9\-_/]{1,24}[A-Za-z0-9]|[A-Za-z0-9]{2,24})\b"
+                    r"(?=[A-Za-z0-9\-_/]*\d)([A-Za-z0-9][A-Za-z0-9\-_/]{1,24}[A-Za-z0-9]|[A-Za-z0-9]{2,24})\b"
                 ),
                 "score": 0.97,
                 "group": 1
@@ -337,12 +364,12 @@ RECOGNIZERS = [
             {"regex": r"(?i:\b(?:Passport(?:\s+No|\s+Number)?)\b[:\s]+)([A-Za-z0-9]{6,10})\b", "score": 0.96, "group": 1},
             {"regex": r"\b[A-PR-WYa-pr-wy][0-9]{7}\b", "score": 0.90},
             # Driving Licences
-            {"regex": r"(?i:\b(?:DL|Driving\s+Licence|Driver's\s+License|License\s+No|DL\s+No)\b[:\s]+)([A-Za-z0-9 -]{8,18})\b", "score": 0.96, "group": 1},
+            {"regex": r"(?i:\b(?:DL|Driving\s+Licence|Driver's\s+License|License\s+No|DL\s+No)\b[:\s]+)(?=[A-Za-z0-9 -]*\d)([A-Za-z0-9 -]{8,18})\b", "score": 0.96, "group": 1},
             {"regex": r"\b[A-Z]{2}[0-9]{2}[ -]?(?:19|20)[0-9]{2}[0-9]{7}\b", "score": 0.94},
             # Known Prefix ID codes (EMP-9421, MRN-4412, etc.)
             {"regex": r"\b(?:EMP|EID|FF|MRN|STU|STUID|SID)[-_:]?\s*\d{4,8}\b", "score": 0.95},
             # Student ID & Roll Number
-            {"regex": r"(?i:\b(?:Student\s+ID|Roll\s+No\.?|Roll\s+Number|Enrollment\s+No\.?|SID)\b[:\s]+)([A-Za-z0-9-]+)\b", "score": 0.95, "group": 1},
+            {"regex": r"(?i:\b(?:Student\s+ID|Roll\s+No\.?|Roll\s+Number|Enrollment\s+No\.?|SID)\b[:\s]+)(?=[A-Za-z0-9-]*\d)([A-Za-z0-9-]+)\b", "score": 0.95, "group": 1},
             # Voter ID / EPIC
             {"regex": r"\b[A-Z]{3}[0-9]{7}\b", "score": 0.92},
             # IPv4 Address
@@ -359,9 +386,11 @@ RECOGNIZERS = [
             # Addresses anchored by a 6-digit Indian PIN code (No. 12, 4th Cross, Indiranagar, Bengaluru 560038)
             {
                 "regex": (
-                    r"\b(?:No\.?\s*\d+[A-Za-z]?|Plot\s*(?:No\.?)?\s*\d+|Sector\s*\d+|Flat\s*(?:No\.?)?\s*\d+|"
-                    r"House\s*(?:No\.?)?\s*\d+|\d{1,5}[A-Za-z]?(?:/[A-Za-z0-9]+)?)"
-                    r"[,\s]+[A-Za-z0-9\s,.'/-]+?\b(?:\d{6}|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}|\d{5}(?:-\d{4})?)\b"
+                    r"\b(?:(?:No\.?|Flat|House|Plot|Sector|Block|Unit)\s*#?\s*\d+[A-Za-z]?(?:/[A-Za-z0-9]+)?|"
+                    r"\d{1,5}[A-Za-z]?(?:/[A-Za-z0-9]+)?(?=[,\s]+(?:[A-Za-z0-9.'-]+\s+){0,3}(?:Street|St|Avenue|Ave|Road|Rd|Marg|Lane|Ln|Drive|Dr|Way|Court|Ct|Cross|Main|Nagar|Colony|Layout|Enclave|Park|Sector|Phase|Block|Heights|View)))"
+                    r"(?:[^\S\r\n]*,[^\S\r\n]*|[^\S\r\n]+|[ \t]*\r?\n[ \t]*)"
+                    r"(?:[A-Za-z0-9.'/-]+(?:[^\S\r\n]*,[^\S\r\n]*|[^\S\r\n]+|[ \t]*\r?\n[ \t]*)){1,8}"
+                    r"\b(?:[1-9]\d{5}|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b"
                 ),
                 "score": 0.95
             },
@@ -384,7 +413,7 @@ RECOGNIZERS = [
         name="AddressPrefixRecognizer",
         category="ADDRESS",
         patterns=[
-            {"regex": r"(?:\b(?:Address|Branch|Meeting held at|Leased Premises|Residence|Office|Location|residing at|located at|locked workstation located at)[:\s]+)([^;\r\n\)]+?)(?=\s*(?:\)|and\s+[A-Z]|\bcontact\b|\bphone\b|\bemail\b|[;\r\n]|$))", "score": 0.93, "group": 1}
+            {"regex": r"(?:\b(?:Address|Leased Premises|Residence|residing at|located at|locked workstation located at)[:\s]+|\b(?:Branch|Office|Location)[:]+[ \t]*)([^;\r\n\)\|]+?)(?=\s*(?:\||\)|and\s+[A-Z]|\bcontact\b|\bphone\b|\bemail\b|\bhelpline\b|[;\r\n]|$))", "score": 0.93, "group": 1}
         ],
         context_words=["address", "residence", "office", "branch", "premises", "road", "park", "nagar", "located", "residing"]
     ),
@@ -409,13 +438,12 @@ RECOGNIZERS = [
             {
                 "regex": (
                     r"(?i:\b(?:Patient Name|Primary Patient|Emergency Contact|Attn|Attending Doctor|"
-                    r"Attending Physician|Doctor|Candidate|Officer|Caller Name|"
-                    r"Caller|User Name|User|Submitted by|Consultant|Reviewer|Manager|Employee Name|"
-                    r"Employee(?:\s+[A-Z])?|Witness|Landlord|Tenant|Passenger|Author|Lead|Contact Person|"
+                    r"Attending Physician|Doctor|Candidate|Employee Name|Employee|"
+                    r"Witness|Landlord|Tenant|Passenger|Author|Lead|Contact Person|"
                     r"Contact|Account Holder|Speaker|Chairman|Chief Financial Officer|Corporate Secretary|"
                     r"Reported By|Legal Counsel|Managing Director|Chief Legal Officer|CISO Contact|"
-                    r"Consultant|Advisor|Auditor|Officer|Doctor|Attending|Reviewer|Witness|Tenant|Passenger|"
-                    r"Assigned to|From|To|Dear|Customer|Client|Patient|Name)\b[:\s]+)"
+                    r"Consultant|Advisor|Auditor|Reviewer|"
+                    r"Assigned to|From|To|Dear|Customer Name|Client Name|Name)\b[:\s]+)"
                     r"((?:(?:Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.|Mr|Mrs|Ms|Dr|Prof)[ \t]+)?"
                     r"(?:(?:O'|D'|Mc|Mac|Al-)?[A-Z][a-z]+(?:-[A-Z][a-z]+)?|[A-Z]\.)"
                     r"(?:(?:[ \t]+|[ \t]*\r?\n[ \t]*(?![^\r\n]{0,40}:))(?:(?:O'|D'|Mc|Mac|Al-)?[A-Z][a-z]+(?:-[A-Z][a-z]+)?|[A-Z]\.)){0,3})"
@@ -577,7 +605,12 @@ def detect_by_rules(text: str, page_num: int = 1) -> List[DetectedSpan]:
 
     # Coreference Name Propagation:
     # 1. Propagate detected full names across the document
-    discovered_names = [s.text.strip() for s in detected if s.category == "NAME" and len(s.text.split()) >= 2]
+    discovered_names = [
+        s.text.strip() for s in detected 
+        if s.category == "NAME" and len(s.text.split()) >= 2 
+        and s.source != "rule:NamePropagation"
+        and is_valid_name(s.text.strip())
+    ]
     unique_names = list(set(discovered_names))
     for full_name in unique_names:
         for m in re.finditer(r"\b" + re.escape(full_name) + r"\b", text):

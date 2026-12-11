@@ -26,10 +26,12 @@ def secondary_pdf_stream_extractor(pdf_bytes: bytes) -> str:
     Independent pure-Python secondary PDF text extractor:
     Decompresses raw FlateDecode content streams and extracts string literals
     without relying on PyMuPDF's text rendering engine.
+    Excludes PDF cross-reference (xref) offset tables and raw PDF object indexing numbers
+    to prevent accidental false-positive leakage alarms on digit sequences.
     """
     extracted_fragments = []
     
-    # Extract string literals from decompressed streams
+    # 1. Extract string literals from decompressed content streams
     stream_pattern = re.compile(rb'stream[\r\n]+(.*?)[\r\n]+endstream', re.DOTALL)
     for match in stream_pattern.finditer(pdf_bytes):
         stream_data = match.group(1)
@@ -62,12 +64,42 @@ def secondary_pdf_stream_extractor(pdf_bytes: bytes) -> str:
                 except Exception:
                     pass
 
-    # Also scan raw binary outside streams for ASCII/UTF-8 plaintext strings
-    raw_ascii = re.findall(rb'[A-Za-z0-9@._+\-]{4,}', pdf_bytes)
-    for token in raw_ascii:
-        extracted_fragments.append(token.decode('ascii', errors='ignore'))
+    # 2. Extract parenthesized literals outside streams (e.g. document info dictionaries, uncompressed metadata)
+    # Strip streams and xref table before scanning outside text to avoid false alarms from byte offsets
+    outside_bytes = re.sub(rb'stream[\r\n]+.*?[\r\n]+endstream', b'', pdf_bytes, flags=re.DOTALL)
+    outside_bytes = re.sub(rb'xref[\r\n]+.*?(?=trailer)', b'', outside_bytes, flags=re.DOTALL)
+    
+    outside_parens = re.findall(rb'\((.*?)\)', outside_bytes)
+    for lit in outside_parens:
+        try:
+            extracted_fragments.append(lit.decode('latin-1', errors='ignore'))
+        except Exception:
+            pass
 
     return " ".join(extracted_fragments)
+
+def merge_line_boxes(boxes: List[List[float]]) -> List[List[float]]:
+    """Merges all bounding boxes of an entity that lie on the same horizontal line."""
+    if not boxes:
+        return []
+    sorted_b = sorted(boxes, key=lambda b: (round(b[1] / 6.0) * 6.0, b[0]))
+    merged: List[List[float]] = []
+    for b in sorted_b:
+        if not merged:
+            merged.append(list(b))
+            continue
+        last = merged[-1]
+        line_overlap = min(b[3], last[3]) - max(b[1], last[1])
+        min_height = min(b[3] - b[1], last[3] - last[1])
+        # If overlapping vertically by at least 35% of line height and within reasonable line gap (<= 35 pt)
+        if (line_overlap > 0.35 * min_height or abs(b[1] - last[1]) < 6) and b[0] <= last[2] + 35:
+            last[0] = min(last[0], b[0])
+            last[1] = min(last[1], b[1])
+            last[2] = max(last[2], b[2])
+            last[3] = max(last[3], b[3])
+        else:
+            merged.append(list(b))
+    return merged
 
 def redact_pdf(
     input_pdf_path: Path | str,
@@ -75,7 +107,8 @@ def redact_pdf(
     spans: List[DetectedSpan],
     mask_style: str = "INDEXED",
     preserve_length: bool = False,
-    hmac_key: bytes | None = None
+    hmac_key: bytes | None = None,
+    blackout: bool = False
 ) -> Tuple[Path, bool, List[str]]:
     """
     Applies true, unrecoverable PDF redaction and multi-engine verification:
@@ -130,41 +163,40 @@ def redact_pdf(
             else:
                 replacement_tag = f"[REDACTED: {span.category}]"
 
+            is_blackout = (mask_style == "BLOCK") or (blackout is True)
+            fill_color = (0, 0, 0) if is_blackout else (1, 1, 1)
+            text_color = (1, 1, 1) if is_blackout else (0, 0, 0)
+
             def _get_optimal_fontsize(r, text_to_fit: str) -> float:
                 if not text_to_fit:
                     return 8.0
                 w = max(float(r.width) - 2.0, 6.0)
                 h = max(float(r.height) - 1.0, 6.0)
-                # Average character width is ~0.52em in Helvetica
-                max_w_fs = w / (max(len(text_to_fit), 1) * 0.52)
-                max_h_fs = h * 0.75
-                return max(min(min(max_w_fs, max_h_fs), 9.5), 4.5)
+                # Keep text on a single line with safe width factor
+                max_w_fs = w / (max(len(text_to_fit), 1) * 0.55)
+                max_h_fs = h * 0.72
+                return max(min(min(max_w_fs, max_h_fs), 10.0), 5.0)
 
-            if span.bboxes:
-                for idx, b in enumerate(span.bboxes):
-                    rect = fitz.Rect(b[0], b[1], b[2], b[3])
-                    tag_text = replacement_tag if idx == 0 else ""
-                    fs = _get_optimal_fontsize(rect, tag_text)
-                    page.add_redact_annot(
-                        rect,
-                        text=tag_text,
-                        fill=(0, 0, 0),
-                        text_color=(1, 1, 1),
-                        fontsize=fs,
-                        align=fitz.TEXT_ALIGN_CENTER
-                    )
-            else:
+            boxes_to_redact = merge_line_boxes(span.bboxes or [])
+            if not boxes_to_redact:
                 quads = page.search_for(span.text)
-                for rect in quads:
-                    fs = _get_optimal_fontsize(rect, replacement_tag)
-                    page.add_redact_annot(
-                        rect,
-                        text=replacement_tag,
-                        fill=(0, 0, 0),
-                        text_color=(1, 1, 1),
-                        fontsize=fs,
-                        align=fitz.TEXT_ALIGN_CENTER
-                    )
+                if not quads and "\n" in span.text:
+                    for part in [p.strip() for p in span.text.splitlines() if p.strip()]:
+                        quads.extend(page.search_for(part))
+                boxes_to_redact = merge_line_boxes([list(q) for q in quads])
+
+            for idx, b in enumerate(boxes_to_redact):
+                rect = fitz.Rect(b[0], b[1], b[2], b[3])
+                tag_text = replacement_tag if idx == 0 else ""
+                fs = _get_optimal_fontsize(rect, tag_text)
+                page.add_redact_annot(
+                    rect,
+                    text=tag_text,
+                    fill=fill_color,
+                    text_color=text_color,
+                    fontsize=fs,
+                    align=fitz.TEXT_ALIGN_CENTER
+                )
 
         # Permanently excise glyphs and pixel streams
         page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_PIXELS)
@@ -218,6 +250,20 @@ def redact_pdf(
     secondary_lower = secondary_text.lower()
     secondary_normalized = normalize_text_for_audit(secondary_text)
 
+    rejected_terms: Set[str] = set()
+    rejected_tokens: Set[str] = set()
+    for s in spans:
+        if not s.accepted or getattr(s, "rejected_by_user", False):
+            val = s.text.strip().lower()
+            if val:
+                rejected_terms.add(val)
+                for t in re.split(r"[\s,.-]+", val):
+                    cleaned_t = t.strip(".,;:()[]{}\"'`").lower()
+                    if len(cleaned_t) >= 2:
+                        rejected_tokens.add(cleaned_t)
+
+    unredacted_safe_tokens = {normalize_text_for_audit(s.text) for s in spans if not s.accepted and s.text.strip()}
+
     # Audit each sensitive span (full text and constituent tokens)
     for s in active_spans:
         raw_needle = s.text.strip()
@@ -226,25 +272,29 @@ def redact_pdf(
         needle_lower = raw_needle.lower()
         needle_norm = normalize_text_for_audit(raw_needle)
 
-        # 1. Plain substring check in PyMuPDF extraction
-        if needle_lower in primary_lower:
+        # 1. Plain substring check in PyMuPDF extraction (word-boundary safe for word tokens)
+        is_word_token = (re.match(r"^\w+$", needle_lower) is not None)
+        needle_pat = r"\b" + re.escape(needle_lower) + r"\b" if is_word_token else re.escape(needle_lower)
+        if re.search(needle_pat, primary_lower):
             leaks.append(f"{s.text} (found in primary page text)")
             continue
 
         # 2. Normalized check in PyMuPDF extraction
         if len(needle_norm) >= 4 and needle_norm in primary_normalized:
-            leaks.append(f"{s.text} (found in normalized primary text)")
-            continue
+            if not any(needle_norm in safe_norm for safe_norm in unredacted_safe_tokens):
+                leaks.append(f"{s.text} (found in normalized primary text)")
+                continue
 
         # 3. Plain substring check in secondary stream extractor
-        if needle_lower in secondary_lower:
+        if re.search(needle_pat, secondary_lower):
             leaks.append(f"{s.text} (found in decompressed content streams)")
             continue
 
         # 4. Normalized check in secondary stream extractor
         if len(needle_norm) >= 4 and needle_norm in secondary_normalized:
-            leaks.append(f"{s.text} (found in normalized content streams)")
-            continue
+            if not any(needle_norm in safe_norm for safe_norm in unredacted_safe_tokens):
+                leaks.append(f"{s.text} (found in normalized content streams)")
+                continue
 
         # 5. Constituent name token check (e.g. bare "Priya" or "Nair" from "Priya Nair")
         if s.category == "NAME":
@@ -252,21 +302,40 @@ def redact_pdf(
             tokens = [t.strip(".,") for t in re.split(r"\s+", clean_name) if len(t.strip(".,")) >= 3]
             for tok in tokens:
                 tok_l = tok.lower()
+                if tok_l in rejected_terms or tok_l in rejected_tokens or any(tok_l in safe_norm for safe_norm in unredacted_safe_tokens):
+                    continue
                 if tok_l not in COMMON_STOPWORDS and tok_l not in DISALLOWED_NAME_TOKENS and tok_l not in STREET_SUFFIXES:
-                    if re.search(r"\b" + re.escape(tok) + r"\b", primary_exported_text, flags=re.IGNORECASE):
+                    # Look for standalone word leak (not part of an unredacted email/url)
+                    tok_pattern = r"(?<![A-Za-z0-9._%+-@])" + re.escape(tok) + r"(?![@A-Za-z0-9_.-])"
+                    if re.search(tok_pattern, primary_exported_text, flags=re.IGNORECASE):
                         leaks.append(f"Constituent token '{tok}' from approved entity '{s.text}' found in exported PDF")
 
     # 6. Autonomous rules scanner over exported PDF text
-    rejected_terms = {s.text.strip().lower() for s in spans if not s.accepted and s.text.strip()}
+    # Verifies that:
+    # (a) No approved sensitive entity is detected in the exported text
+    # (b) No unapproved statutory national identifier (Aadhaar, PAN) remains in text
+    CRITICAL_STATUTORY_SOURCES = {
+        "rule:AadhaarRecognizer",
+        "rule:PanCardRecognizer"
+    }
     residual_detections = detect_by_rules(primary_exported_text)
-    placeholder_pattern = re.compile(r"^(\[(?:NAME|EMAIL|PHONE|ADDRESS|ID)_\d+\]|<[A-Z_]+_HMAC_[a-f0-9]+>|\[(?:NAME|EMAIL|PHONE|ADDRESS|ID|REDACTED[^\]]*)\]|█+|\*+)$")
+    placeholder_pattern = re.compile(r"^(\[[A-Z0-9_]+_\d+\]|<[A-Z0-9_]+_HMAC_[a-f0-9]+>|\[(?:[A-Z0-9_]+|REDACTED[^\]]*)\]|█+|\*+)$")
     for r_span in residual_detections:
         val = r_span.text.strip()
         if placeholder_pattern.match(val):
             continue
         val_lower = val.lower()
-        if val_lower in rejected_terms or any(rt in val_lower or val_lower in rt for rt in rejected_terms):
+        if (val_lower in rejected_terms or 
+            val_lower in rejected_tokens or 
+            val_lower in unredacted_safe_tokens or
+            any(rt in val_lower or val_lower in rt for rt in rejected_terms)):
             continue
+
+        is_approved_leak = any(val_lower == s.text.strip().lower() for s in active_spans)
+        is_critical_id = (r_span.source in CRITICAL_STATUTORY_SOURCES)
+        if not is_approved_leak and not is_critical_id:
+            continue
+
         leaks.append(f"Residual {r_span.category} '{val}' detected in PDF by post-export scanner")
 
     unique_leaks = list(dict.fromkeys(leaks))

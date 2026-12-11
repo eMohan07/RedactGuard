@@ -1,0 +1,29 @@
+{
+  "session_id": "68145ca4-ed46-476b-a008-aac2847205dc",
+  "filename": "test.txt",
+  "file_type": "txt",
+  "full_text": "Employee John Doe has email john@test.com",
+  "tmp_path": null,
+  "spans": [
+    {
+      "id": "s1",
+      "text": "John Doe",
+      "category": "NAME",
+      "start_char": 9,
+      "end_char": 17,
+      "page_num": null,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule",
+      "confidence": 1.0,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "s1": "[NAME_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}

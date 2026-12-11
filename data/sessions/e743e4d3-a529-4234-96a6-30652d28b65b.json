@@ -1,0 +1,44 @@
+{
+  "session_id": "e743e4d3-a529-4234-96a6-30652d28b65b",
+  "filename": "mask_export_test.txt",
+  "file_type": "txt",
+  "full_text": "Contact person: Richa Sharma. Alternate: Richa Sharma.",
+  "tmp_path": "D:\\Tiny_verse\\uploads\\tmp09t9d760.txt",
+  "spans": [
+    {
+      "id": "5fc6811e",
+      "text": "Richa Sharma",
+      "category": "NAME",
+      "start_char": 16,
+      "end_char": 28,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NameHeaderRecognizer",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    },
+    {
+      "id": "accfe50e",
+      "text": "Richa Sharma",
+      "category": "NAME",
+      "start_char": 41,
+      "end_char": 53,
+      "page_num": 1,
+      "bbox": null,
+      "bboxes": null,
+      "source": "rule:NamePropagation",
+      "confidence": 0.94,
+      "accepted": true,
+      "rejected_by_user": false
+    }
+  ],
+  "warnings": [],
+  "tag_map": {
+    "5fc6811e": "[NAME_1]",
+    "accfe50e": "[NAME_1]"
+  },
+  "ambiguity_flags": [],
+  "summary": null
+}
